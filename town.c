@@ -382,7 +382,7 @@ bool event_town(Player* player, bool city)
             puts("You happen to notice that one sly-looking gentlman");
             puts("is about to slip his hand into your pocket to steal");
             puts("some gold from you, but you bop him in the nose.");
-        } else {
+        } else if (player->gold > 0) {
             player->gold -= random_number(player->gold) + 1;
         }
     }

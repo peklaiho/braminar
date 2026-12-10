@@ -121,10 +121,6 @@ static void final_army_counts(const FinalArmy* army)
 
 static void final_army_bar(int row, int current, int initial)
 {
-    if (initial == 0) {
-        fputs("Division by zero.\n", stderr);
-        exit(EXIT_FAILURE);
-    }
     int filled = (int)(75.0 * current / initial + 0.5);
     printf("\033[%d;1H", row);
     for (int i = 0; i < 75; ++i) {
@@ -397,7 +393,7 @@ static void finish_final_victory(const Player* player)
 void start_final_battle(const Player* player)
 {
     FinalArmy army = prepare_final_army(player);
-    if (!fight_final_armies(player, &army)) {
+    if (army.soldiers == 0 || !fight_final_armies(player, &army)) {
         puts("Your army perished.  You are captured by the Overlord.");
     } else if (fight_overlord(player)) {
         finish_final_victory(player);
