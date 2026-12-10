@@ -16,19 +16,17 @@
 
 extern bool run_event(Player* player);
 
-static uint32_t random_state;
 int male_servant_price;
 int female_servant_price;
 
 int random_number(int limit)
 {
-    /* Original runtime at file offsets 0x0FDA-0x101A: 32-bit state, 15-bit output. */
-    random_state = random_state * UINT32_C(129) + UINT32_C(0x361962E9);
-    if (limit == 0) {
-        fputs("Division by zero.\n", stderr);
+    if (limit <= 0) {
+        fputs("Random number limit must be positive.\n", stderr);
         exit(EXIT_FAILURE);
     }
-    return (int)((random_state >> 17) % (uint32_t)limit);
+
+    return rand() % limit;
 }
 
 /* Keep the caller's terminal settings for line input and cleanup. */
@@ -375,7 +373,7 @@ int main(int argc, char** argv)
     /* The entire game uses yellow text; cleanup resets the terminal color. */
     printf("\033[93m");
 
-    random_state = (uint32_t)time(NULL);
+    srand((unsigned int)time(NULL));
 
     /* BEGIN DEBUG ONLY: temporary end-game setup; remove together with --final-assault. */
     if (debug_final_assault) {
