@@ -197,7 +197,7 @@ static bool display_title(void)
            "                           B  R  A  M  I  N  A  R\n"
            "\n"
            "\n"
-           "   You will start out a 7-10 level player, and you must gain\n"
+           "   You will start out a 7-9 level player, and you must gain\n"
            "in experience by battling monsters, to build up to 20th level.\n"
            "Then, if you have the Staff of Aviatar, & it's prime command,\n"
            "you can challenge the Overlord, and battle his armies.  If\n"
