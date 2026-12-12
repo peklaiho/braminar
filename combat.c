@@ -323,6 +323,7 @@ bool fight_dragon(Player* player)
     static const double player_damage[] = {0, 0.1, 0.7, 1.2, 2, 4.3, 5.1};
     static const double dragon_damage[] = {0, 0.1, 0.6, 1.4, 2, 3.4, 4.2};
     if (player->dragon_charm > 0) {
+        --player->dragon_charm;
         puts("You charm the dragon into submission!");
         player->experience += random_number(3) + 1;
         return true;
