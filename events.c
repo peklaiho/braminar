@@ -27,7 +27,7 @@ extern bool event_town(Player* player, bool city);
 
 static bool castle_dungeon(Player* player)
 {
-    puts("You Enter the Dungeon...");
+    puts("You enter the dungeon...");
     puts("It is dark and creepy down here.  There are rats & chains everywhere.");
     puts("You find a few gold pieces on the floor.");
     player->gold += random_number(10) + 1;
@@ -36,7 +36,7 @@ static bool castle_dungeon(Player* player)
         player->hit_points -= 0.1;
     }
     if (random_number(100) + 1 < 6 && !player->staff_of_aviatar) {
-        puts("You find the STAFF of AVIATAR!!");
+        puts("You find the Staff of Aviatar!");
         player->staff_of_aviatar = true;
     }
     if (random_number(100) + 1 < 11) {
@@ -45,15 +45,15 @@ static bool castle_dungeon(Player* player)
         player->male_servants += males;
     }
     if (random_number(100) + 1 < 4) {
-        puts("You find a vial of Poison!");
+        puts("You find a vial of poison!");
         ++player->poison;
     }
     if (random_number(100) + 1 < 13) {
-        puts("The door closes shut on the dungeon!!");
+        puts("The door closes shut on the dungeon!");
         if (player->male_servants + player->female_servants > 0 || player->daggers > 0) {
             puts("You manage to escape with the help of a dagger or your servants.");
         } else {
-            puts("You cannot escape!!  You Starve.");
+            puts("You cannot escape!  You starve.");
             player->hit_points = 0;
         }
     }
@@ -63,9 +63,9 @@ static bool castle_dungeon(Player* player)
 static bool castle_throne(Player* player)
 {
     puts("You spot a large chest of gold at the throne. Press: 1 / = \\ H  keys in that ");
-    puts("sequence to simulate grabbing gold & putting it in a bag.  A miss-typed key =");
-    puts("dropped gold.  Don't make too much noise, or the king will hear you and enter ");
-    puts("the room!!  Space bar = leave the room.");
+    puts("sequence to simulate grabbing gold & putting it in a bag.  A mistyped key =");
+    puts("dropped gold.  Don't make too much noise, or the King will hear you and enter");
+    puts("the room!  Space bar = leave the room.");
     int progress = 0;
     int noise = 0;
     bool leave = false;
@@ -76,7 +76,7 @@ static bool castle_throne(Player* player)
         }
         ch = toupper((unsigned char)ch);
         if (ch == ' ') {
-            puts("You Leave.");
+            puts("You leave.");
             leave = true;
         } else {
             const char* sequence = "1/=\\H";
@@ -104,7 +104,7 @@ static bool castle_throne(Player* player)
         }
     } while (!leave && noise <= 15);
     if (noise > 15) {
-        puts("The Mad king rushes at you!!!");
+        puts("The Mad King rushes at you!");
         return fight_mad_king(player);
     }
     return true;
@@ -113,16 +113,16 @@ static bool castle_throne(Player* player)
 static bool castle_galley(Player* player)
 {
     static const char* const visions[] = {
-        "You see the Staff of Aviatar in the Wizard's home.",
-        "You see the Staff of Aviatar in the Gnome's trunk.",
-        "You see the Staff of Aviatar in the Grass Hut.",
-        "You see the Staff of Aviatar in the Mad Kings Dungeon.",
+        "You see the Staff of Aviatar in the wizard's home.",
+        "You see the Staff of Aviatar in the gnome's trunk.",
+        "You see the Staff of Aviatar in the grass hut.",
+        "You see the Staff of Aviatar in the Mad King's dungeon.",
         "You see the Staff of Aviatar in a flowing river.",
         "You see the Talisman of Braminar in a flowing river.",
-        "You see the Talisman of Braminar in the Dark Castle Galley.",
+        "You see the Talisman of Braminar in the galley of the Dark Castle.",
     };
-    puts("You enter the galley.  The Kitchen is in bad shape.");
-    int choice = ask_yes_no("You discover a crystal ball on the table. gaze into it?");
+    puts("You enter the galley.  The kitchen is in bad shape.");
+    int choice = ask_yes_no("You discover a crystal ball on the table. Gaze into it?");
     if (choice == EOF) {
         return false;
     }
@@ -131,7 +131,7 @@ static bool castle_galley(Player* player)
         puts(vision <= 14 ? visions[(vision - 1) / 2] : "You see nothing.");
     }
     if (random_number(100) + 1 < 9 && !player->talisman_of_braminar) {
-        puts("You find the Talisman of BRAMINAR!!");
+        puts("You find the Talisman of Braminar!");
         player->talisman_of_braminar = true;
     }
     int food = random_number(200);
@@ -147,7 +147,6 @@ static bool castle_galley(Player* player)
 
 static bool event_dark_castle(Player* player)
 {
-    /* Castle at 0x7E15-0x8BA6; see doc/mechanics.md#dark-castle. */
     int choice = ask_yes_no("\nYou come upon the Dark Castle of the Mad King.  Enter?");
     if (choice == EOF) {
         return false;
@@ -157,25 +156,24 @@ static bool event_dark_castle(Player* player)
         return true;
     }
     if (random_number(100) + 1 < 26) {
-        puts("As you enter, you see Ghost Minstrals Playing music!");
+        puts("As you enter, you see ghost minstrels playing music!");
         if (random_number(100) + 1 < player->level + 25) {
             puts("You flee in fear of your life!");
             return wait_for_key();
         }
     }
-    puts("You may enter (D)ungeons, (T)hrone Room or (G)alley");
+    puts("You may enter the (D)ungeon, (T)hrone room, or (G)alley.");
     choice = read_choice("DTG");
     if (choice == EOF) {
         return false;
     }
     bool result = choice == 'D' ? castle_dungeon(player)
-                              : choice == 'T' ? castle_throne(player) : castle_galley(player);
+        : choice == 'T' ? castle_throne(player) : castle_galley(player);
     return result && wait_for_key();
 }
 
 static bool event_enchanted_forest(Player* player)
 {
-    /* Recovered at 0x8BA7-0x8F9A; see doc/mechanics.md#enchanted-forest. */
     puts("\nYou come upon an enchanted forest.  Enter?");
     int ch;
     do {
@@ -194,8 +192,8 @@ static bool event_enchanted_forest(Player* player)
 
     if (random_number(100) + 1 < player->level + 5) {
         puts(player->gender == 'M'
-             ? "You are confronted by a beautiful Female Nymph."
-             : "You are confronted by an attractive Male Nymph.");
+             ? "You are confronted by a beautiful female nymph."
+             : "You are confronted by an attractive male nymph.");
         puts("The nymph is luring you deep into the forest.");
         if (random_number(100) + 1 < 50 + 2 * player->level) {
             puts("but you resist & the nymph disappears.");
@@ -216,7 +214,7 @@ static bool event_enchanted_forest(Player* player)
         if (random_number(100) + 1 < 21) {
             puts("A good faerie appears to wish you well on your quest.");
             if (player->plague > 0) {
-                puts("She cures you of the Plague.");
+                puts("She cures you of the plague.");
                 player->plague = 0;
             } else {
                 puts("She restores all your hit points.");
@@ -231,9 +229,9 @@ static bool event_enchanted_forest(Player* player)
 
 static bool event_overlords_keep(Player* player)
 {
-    puts("\nYou find the Evil Overlord's Keep.");
+    puts("\nYou find the Overlord's Keep.");
     if (player->level < 20 || !player->staff_of_aviatar) {
-        puts("You cannot attack due to lack of Staff or 20th level.");
+        puts("You need the Staff of Aviatar and must be at least level 20 to attack.");
     } else {
         int choice = ask_yes_no("Use the Staff of Aviatar to attack?");
         if (choice == EOF) {
@@ -241,7 +239,7 @@ static bool event_overlords_keep(Player* player)
         }
         if (choice == 'Y') {
             char command[6];
-            puts("Please type the Prime Command (in caps): ");
+            puts("Please type the Prime Command (in caps):");
             if (!read_line(command, sizeof(command))) {
                 return false;
             }
@@ -260,28 +258,27 @@ static bool event_overlords_keep(Player* player)
 
 static bool event_flowing_river(Player* player)
 {
-    /* Original routine at 0x96E7-0x9DC7; see doc/mechanics.md#flowing-river. */
     static const char* visions[] = {
         "An attractive tavern patron following you.",
         "A deity watching over a hollow tree home.",
         "A monstrous beast waiting in a pentacle",
-        "A needed treasure in the Gnome's trunk",
+        "A needed treasure in the gnome's trunk",
         "Your servants dying of starvation",
-        "Your hair turning Magenta!",
+        "Your hair turning magenta!",
         "You as the King of Braminar!",
         "A deity giving you a box of Duncin' Doughnuts",
-        "Your servants coming down with chicken pox",
+        "Your servants coming down with chickenpox",
         "An old hermit admiring your female servants",
         "You defeating anything, while wearing a gold ring.",
         "A market that sells food very cheap",
         "The Mad King slaying you.",
         "Your troops fighting the Overlord's troops",
         "Your servants turning into demons",
-        "You changing sex when you pass thru a water fall.",
+        "You changing sex when you pass through a waterfall.",
         "A giant hamburger chasing you around.",
-        "A trap door in the Holiday out hotel",
-        "A magical sword that kills Goblins",
-        "The Overlord wearing your outfit!!"
+        "A trapdoor in the Holiday Out hotel",
+        "A magical sword that kills goblins",
+        "The Overlord wearing your outfit!"
     };
 
     puts("\nYou come upon a flowing river.  Gaze into it?");
@@ -292,7 +289,7 @@ static bool event_flowing_river(Player* player)
     }
     putchar('\n');
     if (choice == 'N') {
-        puts("You Move on.");
+        puts("You move on.");
         return true;
     }
 
@@ -300,7 +297,7 @@ static bool event_flowing_river(Player* player)
     printf("     %s\n", visions[random_number(20)]);
     int staff_roll = random_number(100) + 1;
     if (!player->staff_of_aviatar && staff_roll < 10) {
-        puts("You spot the Staff of Aviatar in the River & get it!");
+        puts("You spot the Staff of Aviatar in the river & get it!");
         player->staff_of_aviatar = true;
     }
     int talisman_roll = random_number(100) + 1;
@@ -337,9 +334,8 @@ static bool event_hollow_tree(Player* player)
         return wait_for_key();
     }
 
-    /* Original occupied branch: 0x67C0-0x696D; food award fixed per CHANGES.md. */
     if (random_number(100) + 1 < 56) {
-        puts("Inside is a little Gnome smoking a pipe.");
+        puts("Inside is a little gnome smoking a pipe.");
         puts("There is a kettle of stew over a fire, and a large");
         puts("wooden trunk next to the wall.");
         int food = random_number(6) + 3;
@@ -354,8 +350,7 @@ static bool event_hollow_tree(Player* player)
         puts("No one seems to be home.");
         puts("There is a kettle of stew over a fire, and a large");
         puts("wooden trunk next to the wall.");
-        /* Slot 6 empty home at 0x6A48-0x6C99; see doc/mechanics.md#empty-gnome-home. */
-        puts("\nyou may (S)teal food, (T)ake from trunk or (L)eave.");
+        puts("\nYou may (S)teal food, (T)ake from trunk or (L)eave.");
         int choice = read_choice("STL");
         if (choice == EOF) {
             return false;
@@ -367,24 +362,24 @@ static bool event_hollow_tree(Player* player)
         } else if (choice == 'T') {
             switch (random_number(4) + 1) {
             case 1:
-                puts("you find some arrows!!!");
+                puts("You find some arrows!");
                 player->arrows += random_number(20) + 1;
                 break;
             case 2:
-                puts("You Find some medicine!!");
+                puts("You find some medicine!");
                 player->medicine += random_number(10) + 1;
                 break;
             case 3:
                 if (!player->staff_of_aviatar) {
-                    puts("You find the STAFF of AVIATAR!!!!!");
+                    puts("You find the Staff of Aviatar!");
                     player->staff_of_aviatar = true;
                 } else {
-                    puts("You find some medicine!!!");
+                    puts("You find some medicine!");
                     player->medicine += random_number(10) + 1;
                 }
                 break;
             case 4:
-                puts("You release a Rune Guardian which comes out and burns you.");
+                puts("You release a Rune Guardian which comes out and burns you!");
                 player->hit_points -= random_number(5) + 1;
                 break;
             }
@@ -397,7 +392,7 @@ static bool event_grass_hut(Player* player)
 {
     int occupied = random_number(100) + 1;
     printf("\nYou come upon a grass hut.  %s\n",
-           occupied > 50 ? "You hear sounds from within." : "all is silent within.");
+           occupied > 50 ? "You hear sounds from within." : "All is silent within.");
     int choice = ask_yes_no("Will you enter?");
     if (choice == EOF) {
         return false;
@@ -415,7 +410,7 @@ static bool event_grass_hut(Player* player)
             }
             if (choice == 'Y') {
                 if (player->medicine > 0) {
-                    puts("you give him some medicine.");
+                    puts("You give him some medicine.");
                     --player->medicine;
                 } else {
                     puts("You try to comfort him.");
@@ -432,17 +427,17 @@ static bool event_grass_hut(Player* player)
             if (choice == 'Y') {
                 if (player->food > 0) {
                     --player->food;
-                    puts("You feed the puppy.  It is greatful.");
+                    puts("You feed the puppy.  It is grateful.");
                 } else {
-                    puts("You have no food, so you pet thepuppy.  ");
+                    puts("You have no food, so you pet the puppy.");
                 }
                 struct timespec delay = {1, 0};
                 nanosleep(&delay, NULL);
             }
         } else {
             puts("You run into an old hermit with a");
-            puts("Dragon.  He says if you can beat the dragon,");
-            choice = ask_yes_no("he will double your posessions.  Do it?");
+            puts("dragon.  He says if you can beat the dragon,");
+            choice = ask_yes_no("he will double your possessions.  Do it?");
             if (choice == EOF) {
                 return false;
             }
@@ -456,9 +451,9 @@ static bool event_grass_hut(Player* player)
                         if (females > player->female_servants) {
                             females = player->female_servants;
                         }
-                        printf("The hermit disappears with %d of your female servants!!!!!\n", females);
+                        printf("The hermit disappears with %d of your female servants!\n", females);
                     } else {
-                        puts("All your posessions are doubled!!");
+                        puts("All your possessions are doubled!");
                         player->male_servants *= 2;
                         player->female_servants *= 2;
                         player->gold *= 2;
@@ -498,7 +493,7 @@ static bool event_grass_hut(Player* player)
         case 3: {
             int staff_roll = random_number(100) + 1;
             if (!player->staff_of_aviatar && staff_roll < 5) {
-                puts("You find the STAFF of AVIATAR!!");
+                puts("You find the Staff of Aviatar!");
                 player->staff_of_aviatar = true;
             } else {
                 puts("You find nothing.");
@@ -520,13 +515,13 @@ static bool event_grass_hut(Player* player)
             ++player->male_servants;
             break;
         case 7:
-            puts("you discover a bow.");
+            puts("You discover a bow.");
             ++player->bows;
             break;
         case 8:
             puts("You discover an astral gate inside!");
             if (random_number(100) + 1 <= 12) {
-                puts("A creature comes thru the gate.");
+                puts("A creature comes through the gate.");
                 if (!fight_gate_creature(player)) {
                     return false;
                 }
@@ -544,11 +539,10 @@ static bool event_grass_hut(Player* player)
 
 static bool event_sick_servants(Player* player)
 {
-    /* Original routine at 0x76FE-0x7A5A; see doc/mechanics.md#servant-illness. */
     if (player->male_servants + player->female_servants > 0) {
         static const char* const diseases[] = {
-            "The Plague", "Small Pox", "Chicken Pox", "Turkey Pox", "Leprocy",
-            "Old-Timer's disease", "A fatal cold", "Bubonic plague", "Scarlet fever", "The Flu"
+            "the plague", "smallpox", "chickenpox", "turkey pox", "leprosy",
+            "old-timer's disease", "a fatal cold", "bubonic plague", "scarlet fever", "the flu"
         };
         int sick_males = random_number(10) + 1;
         if (sick_males > player->male_servants) {
@@ -558,7 +552,7 @@ static bool event_sick_servants(Player* player)
         if (sick_females > player->female_servants) {
             sick_females = player->female_servants;
         }
-        printf("\n%d male and %d female servants have come down with: %s\n",
+        printf("\n%d male and %d female servants have come down with %s.\n",
                sick_males, sick_females, diseases[random_number(10)]);
         printf("How many males to cure? ");
         int cured;
@@ -593,27 +587,26 @@ static bool event_sick_servants(Player* player)
 
 static bool event_statue_of_pan(Player* player)
 {
-    /* Original routine at 0x9DC8-0xA0CC; see doc/mechanics.md#statue-of-pan. */
     static const char* const questions[20][4] = {
-        {"What does the Harkonen frog taste like?", "Spinach", "Orange Sherbert", "Guacamole Dip"},
+        {"What does the Harkonen frog taste like?", "Spinach", "Orange sherbet", "Guacamole dip"},
         {"What size underwear does Zeus wear?", "35 Large", "85 Large", "None"},
         {"What does the \"Du Lake\" stand for in Launcelot Du Lake's Name?", "Shake 'n Bake", "Wake the Rake", "Do Lake: 1 to 5"},
         {"What is the Meaning of Life?", "Hamburgers", "Doughnuts", "None of the Above"},
         {"How much weight can an unladen swallow bear?", "2 oz.", "3 lbs.", "1.2 tons"},
         {"How much weight can an unladen bear swallow?", "2 oz.", "3 lbs.", "1.2 tons"},
-        {"Why did the Monkey fall out of the tree?", "He was Dead.", "87 income taxes.", "He saw Hellen Reddy"},
-        {"What does CTHULHU mean?", "Octopuss-Head", "Trouble", "The Spotted-Tick Flu"},
+        {"Why did the monkey fall out of the tree?", "He was dead.", "87 income taxes.", "He saw Helen Reddy"},
+        {"What does Cthulhu mean?", "Octopus head", "Trouble", "The spotted-tick flu"},
         {"Apollo's Sun Chariot really runs on?", "Un-leaded", "rubber-bands", "pedal-power"},
         {"What are Aphrodite's measurements?", "35\" 23\" 34\"", "37\" 20\" 30\"", "48\" 16\" 24\""},
-        {"One of the direct descendants of Athena is ?", "Joan Collins", "Ethel Murmin", "Miss Piggy"},
-        {"What will cause a Cyclops to run in terror?", "Hellen Reddy", "Nutrasweet", "Bi-focals"},
+        {"One of the direct descendants of Athena is?", "Joan Collins", "Ethel Merman", "Miss Piggy"},
+        {"What will cause a cyclops to run in terror?", "Helen Reddy", "NutraSweet", "Bifocals"},
         {"Why does HADES let no one leave the Underworld?", "It's a One-way Trip", "He needs friends.", "Why not?"},
-        {"Why is HERMES so fast?", "Caffeine", "Addidas", "He uses U.P.S."},
+        {"Why is Hermes so fast?", "Caffeine", "Adidas", "He uses UPS"},
         {"Why does Pan play the flute?", "His Sax is broke", "His Tuba is broke", "cause it's there."},
-        {"What does Poseidon fear about the land?", "Yuppies", "McDonalds", "Hellen Reddy"},
+        {"What does Poseidon fear about the land?", "Yuppies", "McDonald's", "Helen Reddy"},
         {"What one item will send Lolth back to her Plane?", "Underoos", "Raid", "Taxes"},
-        {"What was Thors hammer constructed from ?", "Used Auto Parts", "Metal Alloy", "Chicken Parts"},
-        {"Who invented the first Hamburger?", "Cleavon Little", "Ernest Borgnine", "Howdy Duty"},
+        {"What was Thor's hammer constructed from?", "Used auto parts", "Metal alloy", "Chicken parts"},
+        {"Who invented the first hamburger?", "Cleavon Little", "Ernest Borgnine", "Howdy Doody"},
         {"What is the favorite food of Eganiod moose birds?", "Duncin' Doughnuts", "Snickers", "Granola Dipps"}
     };
     puts("\nYou find a Statue of Pan.  Approach the statue?");
@@ -627,7 +620,7 @@ static bool event_statue_of_pan(Player* player)
         return true;
     }
     const char* const* question = questions[random_number(20)];
-    puts("The statue suddenly animates, & asks you the following riddle.");
+    puts("The statue suddenly animates & asks you the following riddle.");
     printf("\n%s\n\n", question[0]);
     for (int i = 1; i <= 3; ++i) {
         printf("%d - %s\n", i, question[i]);
@@ -644,26 +637,25 @@ static bool event_statue_of_pan(Player* player)
             player->prime_command[i] = (char)('A' + random_number(26));
         }
         player->prime_command[5] = '\0';
-        printf("The prime command is: %s\n", player->prime_command);
-        puts("Remember it!!!");
+        printf("The Prime Command is %s.\n", player->prime_command);
+        puts("Remember it!");
     } else {
-        printf("Nope.  The answer is # %d The statue Disappears.\n", answer);
+        printf("Nope.  The answer is #%d.  The statue disappears.\n", answer);
     }
     return wait_for_key();
 }
 
 static bool event_storm(Player* player)
 {
-    /* Original routine at 0x7A5B-0x7E14; see doc/mechanics.md#storms. */
     static const char* const storms[] = {
-        "A rain storm comes.", "A Hail storm comes.", "A Snow storm comes.",
-        "A Wind storm comes.", "A Tornado comes.", "A Hurricane comes.",
-        "A Monsoon comes.", "A Tidal Wave comes."
+        "A rainstorm comes.", "A hailstorm comes.", "A snowstorm comes.",
+        "A windstorm comes.", "A tornado comes.", "A hurricane comes.",
+        "A monsoon comes.", "A tidal wave comes."
     };
     puts("\nWhile you are walking along, the weather suddenly changes.");
     int storm = random_number(8) + 1;
     puts(storms[storm - 1]);
-    puts("Will you Take shelter? (alternative is move on.)");
+    puts("Will you take shelter?  (Choose no to move on.)");
     printf("(Y/N) ");
     int choice = read_choice("YN");
     if (choice == EOF) {
@@ -705,7 +697,7 @@ static void drink_laboratory_potion(Player* player)
 
     switch (random_number(11) + 1) {
     case 1:
-        puts("You Drop a level.");
+        puts("You drop a level.");
         --player->level;
         break;
     case 2:
@@ -714,7 +706,7 @@ static void drink_laboratory_potion(Player* player)
         break;
     case 3:
         player->hair_color = colors[random_number(8)];
-        printf("Your hair turns %s !!!!!\n", player->hair_color);
+        printf("Your hair turns %s!\n", player->hair_color);
         break;
     case 4:
         puts("You burp a purple cloud, that turns all your servants into gremlins that flee.");
@@ -725,7 +717,7 @@ static void drink_laboratory_potion(Player* player)
         puts("That bottle was marked ZOMBIE URINE SAMPLE.");
         break;
     case 6:
-        puts("10 Hit points are restored.");
+        puts("10 hit points are restored.");
         player->hit_points += 10;
         break;
     case 7:
@@ -733,19 +725,19 @@ static void drink_laboratory_potion(Player* player)
         player->illness_protection = true;
         break;
     case 8:
-        puts("Charm a Dragon Next meeting!");
+        puts("You can charm the next dragon you meet!");
         ++player->dragon_charm;
         break;
     case 9:
-        puts("You are cured of the Plague!");
+        puts("You are cured of the plague!");
         player->plague = 0;
         break;
     case 10:
-        puts("This was the Charisma Elixer. Cancels ugliness.");
+        puts("This was the charisma elixir that cancels ugliness.");
         player->good_looks = true;
         break;
     case 11:
-        puts("it was water.");
+        puts("It was water.");
         break;
     }
 }
@@ -763,12 +755,12 @@ static bool event_thicket(Player* player)
     puts("You enter, and find that it is a musky, dark home for ");
     puts("someone.  It seems to be a laboratory.");
     int roast = random_number(8) + 1;
-    printf("You see a %dlb roast cooking over a fire.\n", roast);
+    printf("You see a %d-pound roast cooking over a fire.\n", roast);
     struct timespec delay = {0, 500000000};
     nanosleep(&delay, NULL);
     if (random_number(100) + 1 < 51) {
-        puts("Suddenly, A Wizard appears in the room!!!");
-        puts("It is Anthrax, the evil wizard!!  He doesn't like");
+        puts("Suddenly, a wizard appears in the room!");
+        puts("It is Anthrax, the evil wizard!  He doesn't like");
         puts("visitors!");
         if (!fight_anthrax(player)) {
             return false;
@@ -782,14 +774,14 @@ static bool event_thicket(Player* player)
     int males = random_number(60) + 1;
     int females = random_number(60) + 1;
     int gold = random_number(250) + 1;
-    puts("in compartments in the back, you discover:");
-    printf("     %d Male Servants\n     %d Female Servants\n     %d Gold Pieces\n\n", males, females, gold);
+    puts("In compartments in the back, you discover:");
+    printf("     %d male servants\n     %d female servants\n     %d gold pieces\n\n", males, females, gold);
     player->male_servants += males;
     player->female_servants += females;
     player->gold += gold;
     int staff_roll = random_number(100) + 1;
     if (staff_roll < 5 && !player->staff_of_aviatar) {
-        puts("You trip over and Find THE STAFF OF AVIATAR!!!");
+        puts("You trip over and find the Staff of Aviatar!");
         player->staff_of_aviatar = true;
     }
     if (random_number(100) + 1 < 26) {
@@ -803,7 +795,7 @@ static bool event_thicket(Player* player)
         if (choice == 'Y') {
             struct timespec quarter_second = {0, 250000000};
             for (int i = 1; i <= potions; ++i) {
-                printf("Drinking Potion #%d", i);
+                printf("Drinking potion #%d", i);
                 for (int dot = 0; dot < 4; ++dot) {
                     putchar('.');
                     fflush(stdout);
@@ -829,7 +821,7 @@ static bool event_thicket(Player* player)
                 player->hit_points -= 15;
                 break;
             case 3:
-                puts("From a cloudy haze, A giant clawed arm reaches & throws a pie in your face.");
+                puts("From a cloudy haze, a giant clawed arm reaches & throws a pie in your face.");
                 break;
             case 4:
                 puts("Suddenly, a figure forms in the pentacle.");
@@ -839,7 +831,7 @@ static bool event_thicket(Player* player)
                 break;
             case 5:
                 puts("A bright light forms in the pentacle and it raises you to 20th level and gives");
-                puts("you the Staff of Aviatar.");
+                puts("you the Staff of Aviatar!");
                 if (player->level < 20) {
                     player->level = 20;
                 }
@@ -854,43 +846,43 @@ static bool event_thicket(Player* player)
 static bool event_gypsy_camp(Player* player)
 {
     static const char* advice[] = {
-        "Beasts from Pentacles guard their pendants!",
-        "Beware pick-pockets in the village!",
+        "Beasts from pentacles guard their pendants!",
+        "Beware pickpockets in the village!",
         "Someone may poison your drink at the tavern!",
-        "Better Bedding means Better healing!",
+        "Better bedding means better healing!",
         "Rats plague the man with no male servants!",
-        "Many bargains are found at the City Market",
-        "Beware the Ring of Doom!!  It will seduce you!",
+        "Many bargains are found at the city market.",
+        "Beware the Ring of Doom!  It will seduce you!",
         "Drow elves will destroy your bows & arrows!",
         "If you run from battle, own a horse and cart!",
-        "The Wizard can give you the plague!",
-        "The Staff of Aviatar may be with the Wizard.",
+        "The wizard can give you the plague!",
+        "The Staff of Aviatar may be with the wizard.",
         "Beware of pentacles!",
         "Feed a puppy and you may be rewarded.",
         "The hermit may betray you!",
-        "The Guru can remove the Ring of Doom.",
+        "The guru can remove the Ring of Doom.",
         "Bad weather kills servants.",
         "Drop no gold from the Mad King's chest.",
         "A nymph may win your heart in the forest.",
-        "Don't use the Staff without the Command.",
+        "Don't use the Staff of Aviatar without the Prime Command.",
         "Don't piss on a spark plug!",
-        "Beware, the Divine beings watch you.",
-        "The Talisman may be in the river.",
+        "Beware, the divine beings watch you.",
+        "The Talisman of Braminar may be in the river.",
         "Pan will tell you the Prime Command.",
-        "Don't stay at a brawl if your low on hit points",
+        "Don't stay at a brawl if you're low on hit points.",
         "Cure ugliness before you become King!",
         "Don't accumulate too many servants.",
         "The Ring of Doom will aid you in battle.",
-        "The Wizard hordes servants and gold.",
+        "The wizard hoards servants and gold.",
         "Never moon a Tarkanian Butt-Biter.",
-        "Watch out for sheep that carry Profalactics.",
+        "Watch out for sheep that carry prophylactics.",
         "Listen for the Mad King sneaking up on you.",
         "Enter no dungeon without a dagger.",
-        "Seek the Crystal ball in the Galley.",
+        "Seek the crystal ball in the galley.",
         "The Mad King is crazy, but very strong.",
-        "You may find poison in the Mad Kings dungeon.",
+        "You may find poison in the Mad King's dungeon.",
     };
-    int choice = ask_yes_no("\nYou come upon a Wandering Gypsy Camp.  Enter?");
+    int choice = ask_yes_no("\nYou come upon a wandering gypsy camp.  Enter?");
     if (choice == EOF) {
         return false;
     }
@@ -899,8 +891,8 @@ static bool event_gypsy_camp(Player* player)
         return true;
     }
     puts("One thin-looking man offers you a game of Dagger's Hand.");
-    puts("(this is where you put your hand down on a board, and you");
-    puts("Stab a dagger between each finger.  If it hits your hand,");
+    puts("(This is where you put your hand down on a board, and you");
+    puts("stab a dagger between each finger.  If it hits your hand,");
     puts("you lose.  Each round, you put in a gold piece.)");
     choice = ask_yes_no("Play the game?");
     if (choice == EOF) {
@@ -912,7 +904,7 @@ static bool event_gypsy_camp(Player* player)
         int opponent_roll = 100;
         struct timespec delay = {0, 500000000};
         while (player->gold > 0 && player_roll > 15 && opponent_roll > 15) {
-            puts("You Ante");
+            puts("You ante.");
             --player->gold;
             pot += 2;
             nanosleep(&delay, NULL);
@@ -947,8 +939,8 @@ static bool event_gypsy_camp(Player* player)
         puts("You have insufficient funds.");
     }
     puts("\nOn your way out, you discover a fortune teller.");
-    puts("the old lady says, \"10 gold buys good advice.\"");
-    choice = ask_yes_no("will you buy some advice?");
+    puts("The old lady says, \"10 gold buys good advice.\"");
+    choice = ask_yes_no("Will you buy some advice?");
     if (choice == EOF) {
         return false;
     }
@@ -988,10 +980,9 @@ static bool event_mountain_trail(Player* player)
 
 static bool event_empty_tree(Player* player)
 {
-    /* Slot 13 at 0x8F9B-0x96E6; see doc/mechanics.md#watched-tree-and-hut. */
     int deed = ' ';
     if (random_number(100) + 1 < 51) {
-        int choice = ask_yes_no("\nYou come up to a hollow tree with a door.  Enter? ");
+        int choice = ask_yes_no("\nYou come up to a hollow tree with a door.  Enter?");
         if (choice == EOF) {
             return false;
         }
@@ -999,7 +990,7 @@ static bool event_empty_tree(Player* player)
             puts("No one seems to be home.");
             puts("There is a kettle of stew over a fire, and a large");
             puts("wooden trunk next to the wall.");
-            puts("\nyou may (S)teal food, (T)ake from trunk or (L)eave.");
+            puts("\nYou may (S)teal food, (T)ake from trunk or (L)eave.");
             deed = read_choice("STL");
             if (deed == EOF) {
                 return false;
@@ -1023,7 +1014,7 @@ static bool event_empty_tree(Player* player)
             if (choice == 'Y') {
                 if (old_man) {
                     if (player->medicine > 0) {
-                        puts("you give him some medicine.");
+                        puts("You give him some medicine.");
                         --player->medicine;
                     } else {
                         puts("You try to comfort him.");
@@ -1031,9 +1022,9 @@ static bool event_empty_tree(Player* player)
                     puts("The old man seems better.");
                 } else if (player->food > 0) {
                     --player->food;
-                    puts("You feed the puppy.  It is greatful.");
+                    puts("You feed the puppy.  It is grateful.");
                 } else {
-                    puts("You have no food, so you pet thepuppy.  ");
+                    puts("You have no food, so you pet the puppy.");
                 }
                 struct timespec delay = {1, 0};
                 nanosleep(&delay, NULL);
@@ -1042,24 +1033,24 @@ static bool event_empty_tree(Player* player)
     }
     if (deed == 'S' || deed == 'T') {
         puts("You suddenly hear a big booming voice say,");
-        puts("\"Alright!  I saw that!!\"  You realize that");
-        puts("A deity was watching your act.");
-        puts("\"For that, I drop you down a level!!\"");
+        puts("\"All right!  I saw that!\"  You realize that");
+        puts("a deity was watching your act.");
+        puts("\"For that, I drop you down a level!\"");
         --player->level;
     } else if (deed == 'L') {
         puts("A bright light fills the room & you are confronted by a");
-        puts("deity.  He says, \"Good job.  For doing a good deed,I give you: ");
+        puts("deity.  He says, \"Good job.  Here's a reward for your good deed.\"");
         switch (random_number(5) + 1) {
         case 1:
-            puts("A dozen Male Servants.");
+            puts("A dozen male servants.");
             player->male_servants += 12;
             break;
         case 2:
-            puts("A dozen Female Servants.");
+            puts("A dozen female servants.");
             player->female_servants += 12;
             break;
         case 3:
-            puts("A giant Hamburger!");
+            puts("A giant hamburger!");
             player->food += 50;
             break;
         case 4:
@@ -1071,7 +1062,7 @@ static bool event_empty_tree(Player* player)
                 puts("The Talisman of Braminar!");
                 player->talisman_of_braminar = true;
             } else {
-                puts("a box of Duncin' Doughnuts!");
+                puts("A box of Duncin' Doughnuts!");
                 player->food += 12;
             }
             break;
@@ -1082,7 +1073,6 @@ static bool event_empty_tree(Player* player)
 
 bool run_event(Player* player)
 {
-    /* Original dispatch at 0xEF97-0xF10F; see doc/mechanics.md#main-turn-loop. */
     switch (random_number(16) + 1) {
     case 1: return event_town(player, false);
     case 2: return event_town(player, true);
@@ -1111,7 +1101,6 @@ bool run_event(Player* player)
     case 15: return event_statue_of_pan(player);
     case 16: return event_overlords_keep(player);
     }
-    /* TODO: Recover these branches and their pauses; see doc/events.md. */
     puts("This encounter is not implemented yet.");
     return wait_for_key();
 }

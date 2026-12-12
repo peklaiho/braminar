@@ -30,7 +30,7 @@ static void combat_round(Player* player, Monster* monster)
             "You slam the brute on the floor.",
         },
         {
-            "You Swing, but miss.",
+            "You swing but miss.",
             "You nick him slightly.",
             "You cut him slightly.",
             "Your blade draws blood.",
@@ -41,11 +41,11 @@ static void combat_round(Player* player, Monster* monster)
             "You nearly sever a limb.",
         },
         {
-            "You Shoot, but miss.",
+            "You shoot but miss.",
             "Your arrow scratches him.",
             "Your arrow slices him.",
             "Your arrow draws blood.",
-            "Your arrow sinks deep, but he's ok.",
+            "Your arrow sinks deep, but he's OK.",
             "An arrow pierces his leg.",
             "An arrow pierces his arm.",
             "You dodge, and plant one in his leg.",
@@ -64,7 +64,6 @@ static void combat_round(Player* player, Monster* monster)
         "He flipped you over, and slammed you.",
     };
 
-    /* Shared combat at 0x2F4B-0x3B53; see doc/mechanics.md#shared-combat. */
     int attack = random_number(9) + 1;
     if (player->ring_power > 0) {
         attack += 2;
@@ -103,7 +102,7 @@ bool fight_monster(Player* player, Monster monster)
         player->daggers = 0;
     }
     if (strcmp(monster.name, "Drow Elf") == 0) {
-        puts("Drow elves Cause Bowstrings to snap & arrows to warp.");
+        puts("Drow elves cause bowstrings to snap & arrows to warp.");
         player->bows = 0;
         player->arrows = 0;
     }
@@ -130,7 +129,7 @@ bool fight_monster(Player* player, Monster monster)
             return false;
         }
     }
-    puts(player->hit_points > 0 ? "You Won the fight!" : "You did not survive the fight.");
+    puts(player->hit_points > 0 ? "You won the fight!" : "You did not survive the fight.");
     puts(monster.hit_points > 0 ? "The monster won the fight." : "The monster is dead.");
     if (player->hit_points > 0) {
         player->experience += monster.level / 4.0;
@@ -144,9 +143,9 @@ bool fight_monster(Player* player, Monster monster)
         int males = random_number(20) + 1;
         int females = random_number(20) + 1;
         int gold = random_number(50) + 1;
-        puts("The monsters fled leaving behind,");
-        printf("     %d Male servants\n     %d Female Servants\n", males, females);
-        printf("     %d Gold Pieces\n     %d Food.\n", gold, males + females);
+        puts("The monsters fled, leaving behind:");
+        printf("     %d male servants\n     %d female servants\n", males, females);
+        printf("     %d gold pieces\n     %d units of food\n", gold, males + females);
         player->male_servants += males;
         player->female_servants += females;
         player->gold += gold;
@@ -193,7 +192,7 @@ bool event_combat(Player* player)
             player->gold -= gold;
         } else {
             printf("You have insufficient funds.  The %ss\n", monster.name);
-            puts("Take what you have and assassinate you.");
+            puts("take what you have and assassinate you.");
             player->hit_points = 0;
         }
     } else {
@@ -224,40 +223,39 @@ bool event_combat(Player* player)
 
 bool fight_mad_king(Player* player)
 {
-    /* Separate combat at 0x5DBE-0x6768; see doc/mechanics.md#mad-king-combat. */
     static const char* const attacks[] = {
         "You miss the King.",
         "You just nicked the King.",
-        "You did slight damage to the king.",
-        "You hit the king heartily.",
+        "You did slight damage to the King.",
+        "You hit the King heartily.",
         "You cut the King.",
-        "You strike him with a convenient candle stand.",
-        "You kick the king hard.",
+        "You strike him with a convenient candlestand.",
+        "You kick the King hard.",
         "You grab a nearby shield & hit him with it.",
-        "You slam the king into a nearby wall.",
+        "You slam the King into a nearby wall.",
     };
     static const double damage[] = {0, 0, 0.7, 1.6, 2.1, 2.4, 3.2, 3.4, 3.9, 4.5};
     static const char* const counters[] = {
         "The King missed you.", "The King yells: ",
         "The King cold-cuts you.", "The King bites your arm.",
-        "The King smacks you with his sceptre.", "The King Bites your leg.",
-        "The King cuts you.", "The King stabbs you with a dagger.",
+        "The King smacks you with his sceptre.", "The King bites your leg.",
+        "The King cuts you.", "The King stabs you with a dagger.",
         "The King flips you over & slams you.",
     };
     static const double counter_damage[] = {0, 0, 0, 0.4, 1.1, 1.7, 1.8, 2.4, 3.2, 3.9};
     static const char* const shouts[] = {
-        "\"You will not be King, Duncan!!\"",
-        "\"Hold the Pickle, Hold the Lettuce!\"",
-        "\"Eat my Shorts!!\"",
-        "\"Beware of brave Sir Robin!!\"",
+        "\"You will not be king, Duncan!\"",
+        "\"Hold the pickle, hold the lettuce!\"",
+        "\"Eat my shorts!\"",
+        "\"Beware of brave Sir Robin!\"",
         "\"Wouldn't you like to be a Pepper too?\"",
-        "\"I just want a Condo with a view!\"",
+        "\"I just want a condo with a view!\"",
     };
     struct timespec delay = {0, 150000000};
     nanosleep(&delay, NULL);
     double king_hp = (random_number(5) + 5) * 16;
     if (player->poison > 0) {
-        int choice = ask_yes_no("Use your poison? ");
+        int choice = ask_yes_no("Use your poison?");
         if (choice == EOF) {
             return false;
         }
@@ -311,21 +309,21 @@ bool fight_dragon(Player* player)
         "You draw blood.",
         "You smack the dragon hard.",
         "You hit the dragon's Thor thimble!",
-        "You cut off part of the dragons tail.",
+        "You cut off part of the dragon's tail.",
     };
     static const char* const retaliation[] = {
         "The dragon missed you.",
         "The dragon nicks you.",
         "The dragon bakes you lightly with fire.",
-        "The dragon cuts you with it's tail.",
-        "The dragon whips you with it's tail.",
-        "The dragon breaths fire on you.",
+        "The dragon cuts you with its tail.",
+        "The dragon whips you with its tail.",
+        "The dragon breathes fire on you.",
         "The dragon steps on you.",
     };
     static const double player_damage[] = {0, 0.1, 0.7, 1.2, 2, 4.3, 5.1};
     static const double dragon_damage[] = {0, 0.1, 0.6, 1.4, 2, 3.4, 4.2};
     if (player->dragon_charm > 0) {
-        puts("You charm the Dragon into submission!");
+        puts("You charm the dragon into submission!");
         player->experience += random_number(3) + 1;
         return true;
     }
@@ -364,7 +362,7 @@ bool fight_dragon(Player* player)
 
 bool fight_gate_creature(Player* player)
 {
-    static const char* const names[] = {"Cerberus", "Collosus", "Lolth", "Vaprak", "The Lich King"};
+    static const char* const names[] = {"Cerberus", "Colossus", "Lolth", "Vaprak", "The Lich King"};
     static const int levels[] = {16, 16, 18, 20, 22};
     static const int hp_dice[] = {5, 7, 10, 11, 14};
     static const int hp_multipliers[] = {14, 12, 10, 10, 12};
@@ -374,12 +372,12 @@ bool fight_gate_creature(Player* player)
         "You impact well against %s's back.\n",
         "You break a chair over %s\n",
         "You cut deep into %s\n",
-        "You throw a test-tube at %s\n",
+        "You throw a test tube at %s\n",
         "You happen to strike a pendant around %s's neck.\n",
     };
     static const char* const retaliation[] = {
         "%s misses you.\n", "%s nicks you slightly.\n", "%s smacks you in the face.\n",
-        "%s hits you in the arm.\n", "%s breaths fire on you.\n",
+        "%s hits you in the arm.\n", "%s breathes fire on you.\n",
         "%s cuts you with a clawing sweep.\n", "%s throws you across the room.\n",
     };
     static const double player_damage[] = {0, 0.2, 1.4, 2.5, 3.4};
@@ -398,7 +396,7 @@ bool fight_gate_creature(Player* player)
         if (choice == 'Y') {
             --player->poison;
             if (random_number(100) + 1 > levels[type]) {
-                puts("Your Poison worked!");
+                puts("Your poison worked!");
                 hit_points = 0;
             } else {
                 puts("The monster saves against your poison!");
@@ -427,31 +425,33 @@ bool fight_gate_creature(Player* player)
             return false;
         }
     }
-    puts(player->hit_points > 0 ? "You win the battle!!!" : "You did not survive the battle.");
+    puts(player->hit_points > 0 ? "You win the battle!" : "You did not survive the battle.");
     printf("%s %s\n", name, hit_points > 0 ? "has destroyed you." : "is gone.");
     if (player->hit_points <= 0) {
         return true;
     }
     player->experience += levels[type] / 2;
-    puts("\nA diety sees this great deed, and gives you: ");
+    puts("\nA deity sees your great deed and rewards you:");
     int reward = random_number(6) + 1;
     if (reward == 1 && !player->staff_of_aviatar) {
-        puts("The STAFF OF AVIATAR!!!");
+        puts("The Staff of Aviatar!");
         player->staff_of_aviatar = true;
     } else if (reward == 2 && !player->talisman_of_braminar) {
         puts("The Talisman of Braminar!");
         player->talisman_of_braminar = true;
     } else if (reward <= 3) {
-        puts("50 Lbs of food.");
+        puts("50 pounds of food.");
         player->food += 250;
     } else if (reward == 4) {
-        puts("5 units of Poison!");
+        puts("5 doses of poison!");
         player->poison += 5;
     } else if (reward == 5) {
-        puts("All Hit points restored!");
+        puts("All hit points restored!");
         player->hit_points = player->level * 10;
     } else {
-        puts("a Super pack!!  (20 food, 10 Medicine 2 poison, and a horse and cart!)");
+        puts("A super pack!\n"
+             "(20 units of food, 10 units of medicine, 2 doses of poison,\n"
+             "and a horse and cart.)");
         player->food += 20;
         player->medicine += 10;
         player->poison += 2;
@@ -465,23 +465,23 @@ bool fight_anthrax(Player* player)
 {
     static const char* const colors[] = {"Black", "Brown", "Blonde", "Red", "Blue", "White", "Orange", "Plaid"};
     static const char* const attacks[] = {
-        "You make a funny face at the Wizard.",
+        "You make a funny face at the wizard.",
         "You throw a convenient frog at him.",
-        "you tear lightly into his skin.",
-        "You grab a racoon & hit him with it.",
+        "You tear lightly into his skin.",
+        "You grab a raccoon & hit him with it.",
         "You grab a test tube and hit him with it.",
         "You dive at him but he teleports away.",
-        "You dunk his head in some bubbling brew",
+        "You dunk his head in some bubbling brew.",
         "You take a nick out of his staff.",
-        "You grab picture of Hellen Reddy and show it to him.",
+        "You grab a picture of Helen Reddy and show it to him.",
     };
     static const double damage[] = {0, 0.3, 1.4, 1.5, 0, 1.1, 0, 5.1, 6.4};
     int level = random_number(10) + 3;
     int hp_roll = random_number(level) + 1;
     double hit_points = hp_roll * (random_number(10) + 1);
     if (player->ring_power > 0) {
-        puts("Ligntning jumps from the ring on your finger & vaporizes");
-        puts("the wizard.  You have beaten the wizard!!!!");
+        puts("Lightning jumps from the ring on your finger & vaporizes");
+        puts("the wizard.  You have beaten the wizard!");
         player->experience += random_number(4) + 2;
         return true;
     }
@@ -516,15 +516,15 @@ bool fight_anthrax(Player* player)
             puts("ZAP!  He missed you.");
             break;
         case 2: {
-            puts("ZAP!  He hit you with an ugly stick!!!");
+            puts("ZAP!  He hit you with an ugly stick!");
             nanosleep(&delay, NULL);
-            printf("Saving Throw: ");
+            printf("Saving throw: ");
             fflush(stdout);
             nanosleep(&delay, NULL);
             int roll = random_number(100) + 1;
             printf("%d\n", roll);
             if (roll > 79 - player->level) {
-                puts("You made it!!");
+                puts("You made it!");
             } else {
                 puts("Drag.  You're ugly.");
                 player->good_looks = false;
@@ -540,9 +540,9 @@ bool fight_anthrax(Player* player)
             }
             break;
         case 4: {
-            puts("ZAP!  He tries to drop you a level!!");
+            puts("ZAP!  He tries to drop you a level!");
             int roll = random_number(100) + 1;
-            printf("Saving throw is: %d\n", roll);
+            printf("Saving throw: %d\n", roll);
             if (roll > 40) {
                 puts("Made it!");
             } else {
@@ -553,17 +553,17 @@ bool fight_anthrax(Player* player)
         }
         case 5:
             player->hair_color = colors[random_number(8)];
-            printf("ZAP!  He turns your hair %s !!!!!\n", player->hair_color);
+            printf("ZAP!  He turns your hair %s!\n", player->hair_color);
             break;
         case 6: {
-            puts("ZAP!    He casts the Plague on you!");
-            printf("Saving Throw: ");
+            puts("ZAP!  He casts the plague on you!");
+            printf("Saving throw: ");
             fflush(stdout);
             nanosleep(&delay, NULL);
             int roll = random_number(100) + 1;
             printf("%d\n", roll);
             if (roll > 80 - player->level) {
-                puts("You made It!!!");
+                puts("You made it!");
             } else {
                 puts("Drag.  You have the plague!");
                 player->plague = (uint8_t)(player->plague + 5);
@@ -575,7 +575,7 @@ bool fight_anthrax(Player* player)
             player->hit_points -= random_number(3) + 1;
             break;
         case 8:
-            puts("ZAP!  He shoots a shot at you but you duck and it hits the mirror behind you!!");
+            puts("ZAP!  He shoots a shot at you but you duck and it hits the mirror behind you!");
             hit_points -= random_number(2) + 2;
             break;
         case 9:
@@ -588,8 +588,8 @@ bool fight_anthrax(Player* player)
             return false;
         }
     }
-    puts(player->hit_points > 0 ? "You won!!" : "You did not survive the battle.");
-    puts(hit_points > 0 ? "The wizard won!" : "The wizard disappeard from within his cloak");
+    puts(player->hit_points > 0 ? "You won!" : "You did not survive the battle.");
+    puts(hit_points > 0 ? "The wizard won!" : "The wizard vanishes inside his cloak.");
     player->experience += level / 2;
     return true;
 }

@@ -19,7 +19,6 @@ static int final_roll(int limit)
 
 FinalArmy convert_final_assets(const Player* player)
 {
-    /* FINASSLT.CHN 0x29BE-0x2C01; doc/final-assault-research.md. */
     double worth = player->gold;
     worth += player->male_servants * male_servant_price;
     worth += player->female_servants * female_servant_price;
@@ -47,7 +46,7 @@ FinalArmy convert_final_assets(const Player* player)
 
 static FinalArmy prepare_final_army(const Player* player)
 {
-    puts("\nNow attacking Overlord's castle!");
+    puts("\nNow attacking the Overlord's Keep!");
     puts("Now converting assets into an army.");
     const struct timespec conversion_delay = {1, 0};
     nanosleep(&conversion_delay, NULL);
@@ -71,13 +70,13 @@ static void final_delay(int milliseconds)
 static void final_army_event(FinalArmy* army)
 {
     static const char* messages[] = {
-        "Your soldiers are low on moral.",
-        "Your soldiers are high on moral!",
-        "You capture an emeny magic user!",
-        "One of your Magic users is Captured.",
+        "Your soldiers are low on morale.",
+        "Your soldiers are high on morale!",
+        "You capture an enemy magic user!",
+        "One of your magic users is captured.",
         "One of your assassins was successful!",
         "One of your captains was assassinated.",
-        "A surprize attack executes successfully!",
+        "Your surprise attack succeeds!",
         "The enemy surprised your troops.",
         "Your army utilized a magical weapon!",
         "The enemy uses a magical weapon against you."
@@ -98,7 +97,6 @@ static void final_army_event(FinalArmy* army)
     case 9: change = final_roll(army->soldiers); break;
     default: change = -final_roll(army->enemy_soldiers); break;
     }
-    /* Both labels use these same limits and messages; see army research. */
     if (side == 1) {
         if (change > 0) {
             army->enemy_soldiers -= change;
@@ -163,7 +161,6 @@ static void final_army_round(FinalArmy* army, const FinalArmy* initial)
 
 static bool fight_final_armies(const Player* player, FinalArmy* army)
 {
-    /* FINASSLT.CHN 0x025F-0x09DA; doc/army-research.md. */
     FinalArmy initial = *army;
     printf("\033[2J\033[H\033[10;20H%s's Army\033[10;50HOverlord's Army"
            "\033[19;1HPlayer's Percentage\033[22;1HOverlord's Percentage", player->name);
@@ -266,7 +263,7 @@ static void final_duel_attack(FinalDuel* duel, bool player)
         "You slice into him with a dagger.", "Your sword cuts deep into the Overlord."
     };
     static const char* overlord_messages[] = {
-        "He misses you", "He slightly nicks you.", "He hits you in the face.",
+        "He misses you.", "He slightly nicks you.", "He hits you in the face.",
         "He kicks you in the shins.", "He tackles you.", "He stomps on you.",
         "He cuts your skin with a knife.", "He chops you up some."
     };
@@ -297,7 +294,6 @@ static void final_duel_round(FinalDuel* duel)
 
 static bool fight_overlord(const Player* player)
 {
-    /* FINASSLT.CHN 0x2059-0x2984; doc/duel-research.md. */
     FinalDuel duel = prepare_final_duel(player);
     draw_final_duel(player);
     if (player->talisman_of_braminar) {
@@ -317,7 +313,7 @@ static bool fight_overlord(const Player* player)
     printf("\033[23;1H");
     final_delay(1000);
     if (duel.player_hp <= 0) {
-        puts("The Overlord has slain you in hand - hand combat.");
+        puts("The Overlord has slain you in hand-to-hand combat.");
         return false;
     }
     return true;
@@ -333,7 +329,7 @@ static void final_reward(const Player* player)
         "You are given the Ring of Power",
         "You are given the Wand of Wonder",
         "You are given a flying vacuum cleaner",
-        "You are given a Castle & and army"
+        "You are given a castle and an army"
     };
     int reward = final_roll(10);
     if (reward <= 2) {
@@ -351,7 +347,6 @@ static void final_reward(const Player* player)
 
 static void print_final_certificate(const Player* player)
 {
-    /* Original printer output, FINASSLT.CHN 0x135E; stdout by design. */
     printf("\n                            %s\n\n", player->name);
     puts("   Has defeated the Overlord's forces, and beaten the Overlord");
     printf("   himself in combat.  %s is now the new King of\n", player->name);
@@ -368,24 +363,23 @@ static void print_final_certificate(const Player* player)
     printf("    Bows: %d    Arrows: %d\n", player->bows, player->arrows);
     printf("    Horse: %s     Cart: %s\n", player->horse ? "TRUE" : "FALSE", player->cart ? "TRUE" : "FALSE");
     final_reward(player);
-    puts("                    Congratulations!!!\n");
+    puts("                    Congratulations!\n");
 }
 
 static void finish_final_victory(const Player* player)
 {
-    /* FINASSLT.CHN 0x1D8C; doc/ending-research.md. */
     printf("\033[2J\033[H");
     if (player->ring_power > 0) {
         puts("You have defeated the Overlord, but somewhere through your");
-        puts("travels, you aquired the Ring of Doom.  Being the mightiest");
+        puts("travels, you acquired the Ring of Doom.  Being the mightiest");
         puts("being on Braminar, the Ring takes over your mind, and ");
-        puts("causes you to become cruel & unjust.  You are now the new Overlord!!");
-        puts("Ha ha ha ha ha!!!!");
+        puts("causes you to become cruel & unjust.  You are now the new Overlord!");
+        puts("Ha ha ha ha ha!");
         return;
     }
     if (!player->good_looks) {
         puts("You now become the new King of Braminar.  Unfortunately,");
-        puts("You were hit by an ugly stick at one time, and since");
+        puts("you were hit by an ugly stick at one time, and since");
         puts("you are so ugly, your people tend to avoid you!");
     }
     print_final_certificate(player);

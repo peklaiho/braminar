@@ -199,7 +199,7 @@ static bool display_title(void)
            "\n"
            "   You will start out a 7-9 level player, and you must gain\n"
            "in experience by battling monsters, to build up to 20th level.\n"
-           "Then, if you have the Staff of Aviatar, & it's prime command,\n"
+           "Then, if you have the Staff of Aviatar & its Prime Command,\n"
            "you can challenge the Overlord, and battle his armies.  If\n"
            "you succeed, you will be the new king of BRAMINAR!\n"
            "\n"
@@ -248,14 +248,14 @@ static void generate_player_stats(Player* player)
 static bool create_player(Player* player)
 {
     do {
-        printf("\nEnter Name: ");
+        printf("Enter name: ");
         if (!read_line(player->name, sizeof(player->name))) {
             return false;
         }
     } while (player->name[0] == '\0');
 
     do {
-        printf("Choose Gender (M/F) ");
+        printf("Choose gender (M/F): ");
         int ch = read_key();
         if (ch == EOF) {
             return false;
@@ -266,7 +266,7 @@ static bool create_player(Player* player)
 
     generate_player_stats(player);
     printf("\nMale servants cost %d gold pieces\n", male_servant_price);
-    printf("Female servants cost %d gold pieces\n", female_servant_price);
+    printf("Female servants cost %d gold pieces\n\n", female_servant_price);
     return wait_for_key();
 }
 
@@ -326,7 +326,7 @@ static bool finish_turn(Player* player)
         player->plague += 5;
     }
     if (player->plague >= 100) {
-        puts("You have died from the plague");
+        puts("You have died from the plague.");
         player->hit_points = 0;
     }
     player->food -= (player->male_servants + player->female_servants + 1) / 2;
