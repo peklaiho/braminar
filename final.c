@@ -7,6 +7,8 @@
 #include "braminar.h"
 
 extern int random_number(int limit);
+extern bool display_stats(const Player* player);
+
 extern int male_servant_price;
 extern int female_servant_price;
 

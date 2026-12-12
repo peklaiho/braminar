@@ -15,6 +15,7 @@
 #include "braminar.h"
 
 extern bool run_event(Player* player);
+extern void start_final_battle(const Player* player);
 
 int male_servant_price;
 int female_servant_price;
