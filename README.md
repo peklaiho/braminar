@@ -14,6 +14,7 @@ The remake is mostly faithful to the original game but there are some changes. D
 * All opponents get a saving throw against poison.
 * Dragon charm no longer has unlimited uses.
 * Nymph encounter no longer ends the game instantly.
+* Pentacle no longer raises the player directly to level 20.
 
 ## LICENSE
 

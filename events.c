@@ -834,11 +834,9 @@ static bool event_thicket(Player* player)
                 }
                 break;
             case 5:
-                puts("A bright light forms in the pentacle and it raises you to 20th level and gives");
+                puts("A bright light forms in the pentacle. It raises you two levels and gives");
                 puts("you the Staff of Aviatar!");
-                if (player->level < 20) {
-                    player->level = 20;
-                }
+                player->level += 2;
                 player->staff_of_aviatar = true;
                 break;
             }
