@@ -911,37 +911,33 @@ static bool event_gypsy_camp(Player* player)
     }
     if (choice == 'Y' && player->gold > 0) {
         int pot = 0;
-        int player_roll = 100;
-        int opponent_roll = 100;
         struct timespec delay = {0, 500000000};
-        while (player->gold > 0 && player_roll > 15 && opponent_roll > 15) {
+        while (player->gold > 0) {
             puts("You ante.");
             --player->gold;
             pot += 2;
             nanosleep(&delay, NULL);
             printf("You go...");
-            player_roll = random_number(100) + 1;
-            if (player_roll < 16) {
+            if (random_number(100) + 1 < 16) {
                 puts("Ouch!   You hit a finger.");
                 player->hit_points -= 0.4;
                 puts("You lose.");
-            } else {
-                puts("You made it.");
+                break;
             }
+            puts("You made it.");
             nanosleep(&delay, NULL);
             printf("He goes...");
-            opponent_roll = random_number(100) + 1;
-            if (opponent_roll < 16) {
+            if (random_number(100) + 1 < 16) {
                 puts("Ouch!  He hit a finger.");
                 player->gold += pot;
                 puts("You win!");
-            } else {
-                puts("He made it.");
+                break;
             }
+            puts("He made it.");
             nanosleep(&delay, NULL);
-        }
-        if (player->gold == 0) {
-            puts("You ran out of money.");
+            if (player->gold == 0) {
+                puts("You ran out of money.");
+            }
         }
         if (!wait_for_key()) {
             return false;
