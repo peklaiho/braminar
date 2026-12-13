@@ -193,7 +193,15 @@ static bool event_enchanted_forest(Player* player)
             puts("but you resist & the nymph disappears.");
         } else {
             puts("& you follow.  You are lost in La La Land.");
-            player->hit_points = 0;
+            // Reduce hitpoints and level
+            int remaining_hitpoints = random_number(7) + 3;
+            if (player->hit_points > remaining_hitpoints) {
+                player->hit_points = remaining_hitpoints;
+            }
+            if (player->level > 1) {
+                --player->level;
+            }
+            return wait_for_key();
         }
     }
 
@@ -694,7 +702,9 @@ static void drink_laboratory_potion(Player* player)
     switch (random_number(11) + 1) {
     case 1:
         puts("You drop a level.");
-        --player->level;
+        if (player->level > 1) {
+            --player->level;
+        }
         break;
     case 2:
         puts("You are raised 2 levels!");
@@ -1027,7 +1037,9 @@ static bool event_empty_tree(Player* player)
         puts("\"All right!  I saw that!\"  You realize that");
         puts("a deity was watching your act.");
         puts("\"For that, I drop you down a level!\"");
-        --player->level;
+        if (player->level > 1) {
+            --player->level;
+        }
     } else if (deed == 'L') {
         puts("A bright light fills the room & you are confronted by a");
         puts("deity.  He says, \"Good job.  Here's a reward for your good deed.\"");

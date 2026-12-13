@@ -515,7 +515,9 @@ bool fight_anthrax(Player* player)
                     puts("Made it!");
                 } else {
                     puts("You lost the level.");
-                    --player->level;
+                    if (player->level > 1) {
+                        --player->level;
+                    }
                 }
                 break;
             }

@@ -13,6 +13,7 @@ The remake is mostly faithful to the original game but there are some changes. D
 * Opponents no longer counterattack after they are dead.
 * All opponents get a saving throw against poison.
 * Dragon charm no longer has unlimited uses.
+* Nymph encounter no longer ends the game instantly.
 
 ## LICENSE
 
