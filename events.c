@@ -951,12 +951,15 @@ static bool event_gypsy_camp(Player* player)
     if (choice == EOF) {
         return false;
     }
-    if (choice == 'Y' && player->gold >= 10) {
-        puts(advice[random_number(35)]);
-        player->gold -= 10;
-        return wait_for_key();
+    if (choice == 'Y') {
+        if (player->gold >= 10) {
+            puts(advice[random_number(35)]);
+            player->gold -= 10;
+        } else {
+            puts("You do not have enough gold. The old lady bops you on the nose!");
+        }
     }
-    return true;
+    return wait_for_key();
 }
 
 static bool event_mountain_trail(Player* player)
