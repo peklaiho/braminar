@@ -208,17 +208,11 @@ bool event_combat(Player* player)
         int escape_roll = random_number(100) + 1;
         if (!player->horse && monster.level > 9 && escape_roll < monster.level * 3) {
             puts("They caught you.  You must battle.");
-            if (!fight_monster(player, monster)) {
-                return false;
-            }
-        } else {
-            puts("You got away!");
+            return fight_monster(player, monster);
         }
+        puts("You got away!");
     }
-    fflush(stdout);
-    struct timespec delay = {1, choice == 'R' ? 500000000 : 0};
-    nanosleep(&delay, NULL);
-    return true;
+    return wait_for_key();
 }
 
 bool fight_mad_king(Player* player)
@@ -251,8 +245,6 @@ bool fight_mad_king(Player* player)
         "\"Wouldn't you like to be a Pepper too?\"",
         "\"I just want a condo with a view!\"",
     };
-    struct timespec delay = {0, 150000000};
-    nanosleep(&delay, NULL);
     double king_hp = (random_number(5) + 5) * 16;
     if (player->poison > 0) {
         int choice = ask_yes_no("Use your poison?");
@@ -387,8 +379,6 @@ bool fight_gate_creature(Player* player)
     const char* name = names[type];
     double hit_points = (random_number(hp_dice[type]) + 1) * hp_multipliers[type];
     printf("You are confronted by %s\n", name);
-    struct timespec delay = {0, 500000000};
-    nanosleep(&delay, NULL);
     if (player->poison > 0) {
         int choice = ask_yes_no("Do you wish to use your poison?");
         if (choice == EOF) {
@@ -518,7 +508,6 @@ bool fight_anthrax(Player* player)
             break;
         case 2: {
             puts("ZAP!  He hit you with an ugly stick!");
-            nanosleep(&delay, NULL);
             printf("Saving throw: ");
             fflush(stdout);
             nanosleep(&delay, NULL);

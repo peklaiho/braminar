@@ -81,7 +81,6 @@ static void final_army_event(FinalArmy* army)
         "Your army utilized a magical weapon!",
         "The enemy uses a magical weapon against you."
     };
-    final_delay(100);
     int event = final_roll(10);
     /* Morale messages describe the player. The remaining events alternate sides. */
     bool overlord_event = event > 2 && event % 2 == 0;
@@ -168,7 +167,6 @@ static bool fight_final_armies(const Player* player, FinalArmy* army)
     }
     final_army_counts(army);
     final_army_percentages(army, &initial);
-    final_delay(100);
     final_delay(3000);
     printf("\033[2J\033[H");
     return army->soldiers > 0;

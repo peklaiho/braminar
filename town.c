@@ -353,9 +353,7 @@ bool meet_cleric(Player* player)
     } else {
         puts("He leaves.");
     }
-    struct timespec delay = {0, 500000000};
-    nanosleep(&delay, NULL);
-    return true;
+    return wait_for_key();
 }
 
 bool event_town(Player* player, bool city)
@@ -427,8 +425,6 @@ bool event_town(Player* player, bool city)
                 printf("They stole %d gold and %d food.\n", gold, food);
                 player->gold -= gold;
                 player->food -= food;
-                struct timespec delay = {1, 0};
-                nanosleep(&delay, NULL);
             }
             return wait_for_key();
         }

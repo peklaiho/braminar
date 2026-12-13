@@ -86,8 +86,6 @@ static bool castle_throne(Player* player)
                     ++progress;
                 } else {
                     puts("You drop some gold.");
-                    struct timespec delay = {0, 800000000};
-                    nanosleep(&delay, NULL);
                     noise += random_number(3) + 1;
                 }
             }
@@ -98,10 +96,6 @@ static bool castle_throne(Player* player)
             progress = 0;
         }
         ++noise;
-        if (noise > 10 && progress == 4) {
-            struct timespec delay = {0, 30000000};
-            nanosleep(&delay, NULL);
-        }
     } while (!leave && noise <= 15);
     if (noise > 15) {
         puts("The Mad King rushes at you!");
@@ -416,8 +410,6 @@ static bool event_grass_hut(Player* player)
                     puts("You try to comfort him.");
                 }
                 puts("The old man seems better.");
-                struct timespec delay = {1, 0};
-                nanosleep(&delay, NULL);
             }
         } else if (occupant == 2) {
             choice = ask_yes_no("You find a hungry little puppy in the room.  Share some of your food?");
@@ -431,8 +423,6 @@ static bool event_grass_hut(Player* player)
                 } else {
                     puts("You have no food, so you pet the puppy.");
                 }
-                struct timespec delay = {1, 0};
-                nanosleep(&delay, NULL);
             }
         } else {
             puts("You run into an old hermit with a");
@@ -585,15 +575,10 @@ static bool event_sick_servants(Player* player)
         player->medicine -= cured;
         player->female_servants -= sick_females - cured;
         puts("Any not cured pass away.");
-        if (!wait_for_key()) {
-            return false;
-        }
     } else {
         puts("There seems to be a bug going around.");
     }
-    struct timespec delay = {1, 0};
-    nanosleep(&delay, NULL);
-    return true;
+    return wait_for_key();
 }
 
 static bool event_statue_of_pan(Player* player)
@@ -767,8 +752,6 @@ static bool event_thicket(Player* player)
     puts("someone.  It seems to be a laboratory.");
     int roast = random_number(8) + 1;
     printf("You see a %d-pound roast cooking over a fire.\n", roast);
-    struct timespec delay = {0, 500000000};
-    nanosleep(&delay, NULL);
     if (random_number(100) + 1 < 51) {
         puts("Suddenly, a wizard appears in the room!");
         puts("It is Anthrax, the evil wizard!  He doesn't like");
@@ -1036,8 +1019,6 @@ static bool event_empty_tree(Player* player)
                 } else {
                     puts("You have no food, so you pet the puppy.");
                 }
-                struct timespec delay = {1, 0};
-                nanosleep(&delay, NULL);
             }
         }
     }
