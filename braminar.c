@@ -179,7 +179,9 @@ bool read_integer(int* value)
 bool wait_for_key(void)
 {
     printf("Press any key...");
-    return read_key() != EOF;
+    int ch = read_key();
+    putchar('\n');
+    return ch != EOF;
 }
 
 static void clear_screen(void)

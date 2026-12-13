@@ -282,7 +282,7 @@ bool fight_mad_king(Player* player)
             }
             player->hit_points -= counter_damage[counter];
         }
-        printf("\n---Player: %5.2f       King: %5.2f\n", player->hit_points, king_hp);
+        printf("\n---Player: %5.2f          King: %5.2f\n", player->hit_points, king_hp);
         if (!wait_for_key()) {
             return false;
         }
@@ -339,7 +339,7 @@ bool fight_dragon(Player* player)
             puts(retaliation[counterattack]);
             player->hit_points -= dragon_damage[counterattack];
         }
-        printf("\n---Player: %5.2f       Dragon: %5.2f\n", player->hit_points, hit_points);
+        printf("\n---Player: %5.2f          Dragon: %5.2f\n", player->hit_points, hit_points);
         if (!wait_for_key()) {
             return false;
         }
@@ -400,7 +400,7 @@ bool fight_gate_creature(Player* player)
             printf(retaliation[counterattack], name);
             player->hit_points -= monster_damage[counterattack];
         }
-        printf("\n---Player: %5.2f       %s: %5.2f\n", player->hit_points, name, hit_points);
+        printf("\n---Player: %5.2f          %s: %5.2f\n", player->hit_points, name, hit_points);
         if (!wait_for_key()) {
             return false;
         }
