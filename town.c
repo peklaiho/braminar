@@ -304,8 +304,6 @@ bool visit_inn(Player* player)
         puts("Your female servants bandage your wounds.");
         player->hit_points += player->female_servants / 2;
     }
-    struct timespec delay = {2, 0};
-    nanosleep(&delay, NULL);
     return true;
 }
 

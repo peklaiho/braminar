@@ -501,18 +501,14 @@ bool fight_anthrax(Player* player)
             player->hit_points -= 0.3;
         }
         int counterattack = random_number(9) + 1;
-        struct timespec delay = {0, 500000000};
         switch (counterattack) {
         case 1:
             puts("ZAP!  He missed you.");
             break;
         case 2: {
             puts("ZAP!  He hit you with an ugly stick!");
-            printf("Saving throw: ");
-            fflush(stdout);
-            nanosleep(&delay, NULL);
             int roll = random_number(100) + 1;
-            printf("%d\n", roll);
+            printf("Saving throw: %d\n", roll);
             if (roll > 79 - player->level) {
                 puts("You made it!");
             } else {
@@ -547,11 +543,8 @@ bool fight_anthrax(Player* player)
             break;
         case 6: {
             puts("ZAP!  He casts the plague on you!");
-            printf("Saving throw: ");
-            fflush(stdout);
-            nanosleep(&delay, NULL);
             int roll = random_number(100) + 1;
-            printf("%d\n", roll);
+            printf("Saving throw: %d\n", roll);
             if (roll > 80 - player->level) {
                 puts("You made it!");
             } else {
