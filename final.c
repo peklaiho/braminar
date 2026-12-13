@@ -136,7 +136,7 @@ static void final_army_percentages(const FinalArmy* army, const FinalArmy* initi
 
 static void final_army_casualties(FinalArmy* army)
 {
-    for (int i = 0; i < 5; ++i) {
+    for (int i = 0; i < 5 && army->soldiers > 0 && army->enemy_soldiers > 0; ++i) {
         int roll = final_roll(army->soldiers + army->enemy_soldiers);
         if (roll < army->soldiers) {
             --army->enemy_soldiers;
@@ -151,7 +151,7 @@ static void final_army_round(FinalArmy* army, const FinalArmy* initial)
     final_army_counts(army);
     final_army_casualties(army);
     final_army_percentages(army, initial);
-    if (final_roll(100) < 5) {
+    if (army->soldiers > 0 && army->enemy_soldiers > 0 && final_roll(100) < 5) {
         final_army_event(army);
     }
     if (initial->soldiers < 10000) {
@@ -305,18 +305,18 @@ static bool fight_overlord(const Player* player)
             final_duel_round(&duel);
         } while (duel.player_hp > 0 && duel.overlord_hp > 0);
     }
-    if (duel.overlord_hp <= 0) {
+    bool won = duel.player_hp > 0;
+    if (won) {
         final_duel_figure(14, 41, "⌂ r.i.p.");
     } else {
         final_duel_figure(14, 32, "r.i.p. ⌂");
     }
     printf("\033[23;1H");
     final_delay(1000);
-    if (duel.player_hp <= 0) {
+    if (!won) {
         puts("The Overlord has slain you in hand-to-hand combat.");
-        return false;
     }
-    return true;
+    return won;
 }
 
 static void final_reward(const Player* player)
