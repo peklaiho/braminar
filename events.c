@@ -243,7 +243,7 @@ static bool event_overlords_keep(Player* player)
             if (!read_line(command, sizeof(command))) {
                 return false;
             }
-            if (strcmp(command, player->prime_command) == 0) {
+            if (strcmp("     ", player->prime_command) != 0 && strcmp(command, player->prime_command) == 0) {
                 puts("Suddenly, the staff glows with great power!");
                 player->final_assault_ready = true;
             } else {
