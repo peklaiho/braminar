@@ -103,6 +103,7 @@ bool visit_tavern(Player* player)
                 } else {
                     puts("You discover you have no medicine!");
                     player->hit_points = 0;
+                    return true;
                 }
             }
         } else {
@@ -386,7 +387,17 @@ bool event_town(Player* player, bool city)
             player->gold -= random_number(player->gold) + 1;
         }
     }
-    if (!visit_servant_market(player) || !visit_tavern(player) || !visit_store(player)) {
+    if (!visit_servant_market(player)) {
+        return false;
+    }
+    if (!visit_tavern(player)) {
+        return false;
+    }
+    // Poison in tavern can kill the player
+    if (player->hit_points <= 0) {
+        return true;
+    }
+    if (!visit_store(player)) {
         return false;
     }
     if (city && random_number(100) + 1 < 18 && !visit_marketplace(player)) {
