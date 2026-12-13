@@ -169,6 +169,7 @@ static bool event_dark_castle(Player* player)
 static bool event_enchanted_forest(Player* player)
 {
     puts("\nYou come upon an enchanted forest.  Enter?");
+
     int ch;
     do {
         printf("(Y/N) ");
@@ -184,7 +185,10 @@ static bool event_enchanted_forest(Player* player)
         return true;
     }
 
+    bool output = false;
+
     if (random_number(100) + 1 < player->level + 5) {
+        output = true;
         puts(player->gender == 'M'
              ? "You are confronted by a beautiful female nymph."
              : "You are confronted by an attractive male nymph.");
@@ -206,6 +210,7 @@ static bool event_enchanted_forest(Player* player)
     }
 
     if (player->hit_points > 0 && player->ring_power == 0) {
+        output = true;
         puts("The elven folk come out and greet you.");
         puts("They give you food for everyone in your party.");
         player->food += player->male_servants + player->female_servants + 1;
@@ -226,6 +231,11 @@ static bool event_enchanted_forest(Player* player)
             }
         }
     }
+
+    if (!output) {
+        puts("You encounter nothing out of the ordinary.");
+    }
+
     return wait_for_key();
 }
 
