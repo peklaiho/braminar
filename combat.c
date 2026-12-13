@@ -13,6 +13,28 @@ extern int read_choice(const char* choices);
 extern bool wait_for_key(void);
 extern int ask_yes_no(const char* question);
 
+static bool offer_poison(Player* player, const char* question, int save_chance, double* hit_points)
+{
+    if (player->poison <= 0) {
+        return true;
+    }
+
+    int choice = ask_yes_no(question);
+    if (choice == EOF) {
+        return false;
+    }
+    if (choice == 'Y') {
+        --player->poison;
+        if (random_number(100) + 1 <= save_chance) {
+            puts("The monster saves against your poison!");
+        } else {
+            puts("Your poison worked!");
+            *hit_points = 0;
+        }
+    }
+    return true;
+}
+
 static void combat_round(Player* player, Monster* monster)
 {
     static const double player_damage[] = {0, 0, 0.01, 0.20, 2.10, 3.20, 3.90, 4.60, 5.10, 6.20};
@@ -106,22 +128,9 @@ bool fight_monster(Player* player, Monster monster)
         player->bows = 0;
         player->arrows = 0;
     }
-    bool poisoned = false;
-    if (player->poison > 0) {
-        puts("Do you wish to use your poison?");
-        printf("(Y/N) ");
-        int choice = read_choice("YN");
-        if (choice == EOF) {
-            return false;
-        }
-        if (choice == 'Y') {
-            --player->poison;
-            poisoned = true;
-        }
-    }
     monster.hit_points = (random_number(7) + 1) * monster.level;
-    if (poisoned) {
-        monster.hit_points = 0;
+    if (!offer_poison(player, "Do you wish to use your poison?", 20, &monster.hit_points)) {
+        return false;
     }
     while (player->hit_points > 0 && monster.hit_points > 0) {
         combat_round(player, &monster);
@@ -246,15 +255,8 @@ bool fight_mad_king(Player* player)
         "\"I just want a condo with a view!\"",
     };
     double king_hp = (random_number(5) + 5) * 16;
-    if (player->poison > 0) {
-        int choice = ask_yes_no("Use your poison?");
-        if (choice == EOF) {
-            return false;
-        }
-        if (choice == 'Y') {
-            --player->poison;
-            king_hp = 0;
-        }
+    if (!offer_poison(player, "Use your poison?", 30, &king_hp)) {
+        return false;
     }
     while (king_hp > 0 && player->hit_points > 0) {
         int attack = random_number(9) + 1;
@@ -322,16 +324,8 @@ bool fight_dragon(Player* player)
     }
     int level = random_number(14) + 1;
     double hit_points = random_number(50) + 31;
-    if (player->poison > 0) {
-        int choice = ask_yes_no("Do you wish to use your poison?");
-        if (choice == EOF) {
-            return false;
-        }
-        if (choice == 'Y') {
-            --player->poison;
-            hit_points = 0;
-            puts("You use your poison.");
-        }
+    if (!offer_poison(player, "Do you wish to use your poison?", 30, &hit_points)) {
+        return false;
     }
     while (player->hit_points > 0 && hit_points > 0) {
         int attack = random_number(7);
@@ -379,20 +373,8 @@ bool fight_gate_creature(Player* player)
     const char* name = names[type];
     double hit_points = (random_number(hp_dice[type]) + 1) * hp_multipliers[type];
     printf("You are confronted by %s\n", name);
-    if (player->poison > 0) {
-        int choice = ask_yes_no("Do you wish to use your poison?");
-        if (choice == EOF) {
-            return false;
-        }
-        if (choice == 'Y') {
-            --player->poison;
-            if (random_number(100) + 1 > levels[type]) {
-                puts("Your poison worked!");
-                hit_points = 0;
-            } else {
-                puts("The monster saves against your poison!");
-            }
-        }
+    if (!offer_poison(player, "Do you wish to use your poison?", levels[type] * 2, &hit_points)) {
+        return false;
     }
     while (player->hit_points > 0 && hit_points > 0) {
         int attack = random_number(7);
@@ -476,16 +458,8 @@ bool fight_anthrax(Player* player)
         player->experience += random_number(4) + 2;
         return true;
     }
-    if (player->poison > 0) {
-        int choice = ask_yes_no("Do you want to use your poison?");
-        if (choice == EOF) {
-            return false;
-        }
-        if (choice == 'Y') {
-            hit_points = 0;
-            --player->poison;
-            puts("You use your poison and kill him.");
-        }
+    if (!offer_poison(player, "Do you want to use your poison?", 30, &hit_points)) {
+        return false;
     }
     while (player->hit_points > 0 && hit_points > 0) {
         int attack = random_number(9);
