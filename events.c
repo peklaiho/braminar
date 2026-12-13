@@ -447,11 +447,16 @@ static bool event_grass_hut(Player* player)
                 }
                 if (player->hit_points > 0) {
                     if (random_number(100) + 1 < 21) {
-                        int females = random_number(10) + 1;
-                        if (females > player->female_servants) {
-                            females = player->female_servants;
+                        if (player->female_servants > 0) {
+                            int females = random_number(10) + 1;
+                            if (females > player->female_servants) {
+                                females = player->female_servants;
+                            }
+                            player->female_servants -= females;
+                            printf("The hermit disappears with %d of your female servants!\n", females);
+                        } else {
+                            puts("The hermit tries to steal your female servants but you do not have any!");
                         }
-                        printf("The hermit disappears with %d of your female servants!\n", females);
                     } else {
                         puts("All your possessions are doubled!");
                         player->male_servants *= 2;
