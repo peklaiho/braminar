@@ -4,7 +4,15 @@ Remake of an old DOS text game called *Braminar* written in modern C.
 
 The files of the original game are included in the [dos](dos) directory.
 
-The remake tries to be faithful to the original game as far as mechanics and texts go. Differences are documented in [CHANGES.md](CHANGES.md).
+## Changes
+
+The remake is mostly faithful to the original game but there are some changes. Differences compared to classic Braminar:
+
+* Many typos and bugs have been fixed.
+* Slaves have been replaced with servants.
+* Opponents no longer counterattack after they are dead.
+* All opponents get a saving throw against poison.
+* Dragon charm no longer has unlimited uses.
 
 ## LICENSE
 
