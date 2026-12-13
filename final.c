@@ -276,8 +276,9 @@ static void final_duel_attack(FinalDuel* duel, bool player)
 static void final_duel_round(FinalDuel* duel)
 {
     final_duel_attack(duel, true);
-    /* Retaliation still occurs after a killing blow; inventory is not consulted. */
-    final_duel_attack(duel, false);
+    if (duel->overlord_hp > 0) {
+        final_duel_attack(duel, false);
+    }
     printf("\033[17;30H%5.2f\033[17;50H%5.2f\033[20;1H", duel->player_hp, duel->overlord_hp);
     final_delay(2000);
     printf("\033[3;10H%50s\033[5;10H%50s", "", "");

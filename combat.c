@@ -108,10 +108,11 @@ static void combat_round(Player* player, Monster* monster)
         --player->arrows;
     }
 
-    /* The original retaliates even if the player's blow killed the monster. */
-    int counterattack = monster->level > 10 ? random_number(8) + 2 : random_number(9) + 1;
-    puts(retaliation[counterattack - 1]);
-    player->hit_points -= monster_damage[counterattack];
+    if (monster->hit_points > 0) {
+        int counterattack = monster->level > 10 ? random_number(8) + 2 : random_number(9) + 1;
+        puts(retaliation[counterattack - 1]);
+        player->hit_points -= monster_damage[counterattack];
+    }
     printf("\n---Player: %5.2f          Monster: %5.2f\n",
            player->hit_points, monster->hit_points);
 }
@@ -271,14 +272,16 @@ bool fight_mad_king(Player* player)
         }
         puts(attacks[attack - 1]);
         king_hp -= damage[attack];
-        int counter = random_number(9) + 1;
-        if (counter == 2) {
-            printf("%s", counters[counter - 1]);
-            puts(shouts[random_number(6)]);
-        } else {
-            puts(counters[counter - 1]);
+        if (king_hp > 0) {
+            int counter = random_number(9) + 1;
+            if (counter == 2) {
+                printf("%s", counters[counter - 1]);
+                puts(shouts[random_number(6)]);
+            } else {
+                puts(counters[counter - 1]);
+            }
+            player->hit_points -= counter_damage[counter];
         }
-        player->hit_points -= counter_damage[counter];
         printf("\n---Player: %5.2f       King: %5.2f\n", player->hit_points, king_hp);
         if (!wait_for_key()) {
             return false;
@@ -331,9 +334,11 @@ bool fight_dragon(Player* player)
         int attack = random_number(7);
         puts(attacks[attack]);
         hit_points -= player_damage[attack];
-        int counterattack = random_number(7);
-        puts(retaliation[counterattack]);
-        player->hit_points -= dragon_damage[counterattack];
+        if (hit_points > 0) {
+            int counterattack = random_number(7);
+            puts(retaliation[counterattack]);
+            player->hit_points -= dragon_damage[counterattack];
+        }
         printf("\n---Player: %5.2f       Dragon: %5.2f\n", player->hit_points, hit_points);
         if (!wait_for_key()) {
             return false;
@@ -390,9 +395,11 @@ bool fight_gate_creature(Player* player)
         } else {
             hit_points -= random_number(5) + 8;
         }
-        int counterattack = random_number(7);
-        printf(retaliation[counterattack], name);
-        player->hit_points -= monster_damage[counterattack];
+        if (hit_points > 0) {
+            int counterattack = random_number(7);
+            printf(retaliation[counterattack], name);
+            player->hit_points -= monster_damage[counterattack];
+        }
         printf("\n---Player: %5.2f       %s: %5.2f\n", player->hit_points, name, hit_points);
         if (!wait_for_key()) {
             return false;
@@ -474,71 +481,73 @@ bool fight_anthrax(Player* player)
         if (attack == 5) {
             player->hit_points -= 0.3;
         }
-        int counterattack = random_number(9) + 1;
-        switch (counterattack) {
-        case 1:
-            puts("ZAP!  He missed you.");
-            break;
-        case 2: {
-            puts("ZAP!  He hit you with an ugly stick!");
-            int roll = random_number(100) + 1;
-            printf("Saving throw: %d\n", roll);
-            if (roll > 79 - player->level) {
-                puts("You made it!");
-            } else {
-                puts("Drag.  You're ugly.");
-                player->good_looks = false;
+        if (hit_points > 0) {
+            int counterattack = random_number(9) + 1;
+            switch (counterattack) {
+            case 1:
+                puts("ZAP!  He missed you.");
+                break;
+            case 2: {
+                puts("ZAP!  He hit you with an ugly stick!");
+                int roll = random_number(100) + 1;
+                printf("Saving throw: %d\n", roll);
+                if (roll > 79 - player->level) {
+                    puts("You made it!");
+                } else {
+                    puts("Drag.  You're ugly.");
+                    player->good_looks = false;
+                }
+                break;
             }
-            break;
-        }
-        case 3:
-            puts("ZAP!  He fries one of your servants!");
-            if (player->male_servants > 0) {
-                --player->male_servants;
-            } else if (player->female_servants > 0) {
-                --player->female_servants;
+            case 3:
+                puts("ZAP!  He fries one of your servants!");
+                if (player->male_servants > 0) {
+                    --player->male_servants;
+                } else if (player->female_servants > 0) {
+                    --player->female_servants;
+                }
+                break;
+            case 4: {
+                puts("ZAP!  He tries to drop you a level!");
+                int roll = random_number(100) + 1;
+                printf("Saving throw: %d\n", roll);
+                if (roll > 40) {
+                    puts("Made it!");
+                } else {
+                    puts("You lost the level.");
+                    --player->level;
+                }
+                break;
             }
-            break;
-        case 4: {
-            puts("ZAP!  He tries to drop you a level!");
-            int roll = random_number(100) + 1;
-            printf("Saving throw: %d\n", roll);
-            if (roll > 40) {
-                puts("Made it!");
-            } else {
-                puts("You lost the level.");
-                --player->level;
+            case 5:
+                player->hair_color = colors[random_number(8)];
+                printf("ZAP!  He turns your hair %s!\n", player->hair_color);
+                break;
+            case 6: {
+                puts("ZAP!  He casts the plague on you!");
+                int roll = random_number(100) + 1;
+                printf("Saving throw: %d\n", roll);
+                if (roll > 80 - player->level) {
+                    puts("You made it!");
+                } else {
+                    puts("Drag.  You have the plague!");
+                    player->plague = (uint8_t)(player->plague + 5);
+                }
+                break;
             }
-            break;
-        }
-        case 5:
-            player->hair_color = colors[random_number(8)];
-            printf("ZAP!  He turns your hair %s!\n", player->hair_color);
-            break;
-        case 6: {
-            puts("ZAP!  He casts the plague on you!");
-            int roll = random_number(100) + 1;
-            printf("Saving throw: %d\n", roll);
-            if (roll > 80 - player->level) {
-                puts("You made it!");
-            } else {
-                puts("Drag.  You have the plague!");
-                player->plague = (uint8_t)(player->plague + 5);
+            case 7:
+                puts("ZAP!  He smacks you with his staff!");
+                player->hit_points -= random_number(3) + 1;
+                break;
+            case 8:
+                puts("ZAP!  He shoots a shot at you but you duck and it hits the mirror behind you!");
+                hit_points -= random_number(2) + 2;
+                break;
+            case 9:
+                puts("ZAP!  He hits you with a lightning bolt!");
+                player->hit_points -= random_number(5) + 1;
+                break;
             }
-            break;
-        }
-        case 7:
-            puts("ZAP!  He smacks you with his staff!");
-            player->hit_points -= random_number(3) + 1;
-            break;
-        case 8:
-            puts("ZAP!  He shoots a shot at you but you duck and it hits the mirror behind you!");
-            hit_points -= random_number(2) + 2;
-            break;
-        case 9:
-            puts("ZAP!  He hits you with a lightning bolt!");
-            player->hit_points -= random_number(5) + 1;
-            break;
         }
         printf("\n---Player: %5.2f          Wizard: %5.2f\n", player->hit_points, hit_points);
         if (!wait_for_key()) {
