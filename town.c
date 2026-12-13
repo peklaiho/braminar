@@ -290,7 +290,7 @@ bool visit_inn(Player* player)
     int cost = choice == '1' ? 5 : (choice == '2' ? 10 : 20);
     player->gold -= cost;
     if (player->gold < 0) {
-        puts("You have insufficient funds & are kicked out.");
+        puts("You can't afford the room. The innkeeper takes whatever gold you have and kicks you out.");
         player->gold = 0;
         return true;
     }
