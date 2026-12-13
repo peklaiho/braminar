@@ -562,6 +562,9 @@ static bool event_sick_servants(Player* player)
         if (cured > player->medicine) {
             cured = player->medicine;
         }
+        if (cured > sick_males) {
+            cured = sick_males;
+        }
         player->medicine -= cured;
         player->male_servants -= sick_males - cured;
         printf("How many females to cure? ");
@@ -570,6 +573,9 @@ static bool event_sick_servants(Player* player)
         }
         if (cured > player->medicine) {
             cured = player->medicine;
+        }
+        if (cured > sick_females) {
+            cured = sick_females;
         }
         player->medicine -= cured;
         player->female_servants -= sick_females - cured;
