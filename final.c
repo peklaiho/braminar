@@ -82,9 +82,10 @@ static void final_army_event(FinalArmy* army)
         "The enemy uses a magical weapon against you."
     };
     final_delay(100);
-    int side = final_roll(2);
     int event = final_roll(10);
-    printf("\033[2;3H%s\033[3;3H%s", side == 1 ? "Player" : "Overlord", messages[event - 1]);
+    /* Morale messages describe the player. The remaining events alternate sides. */
+    bool overlord_event = event > 2 && event % 2 == 0;
+    printf("\033[2;3H%s\033[3;3H%s", overlord_event ? "Overlord" : "Player", messages[event - 1]);
     int change;
     switch (event) {
     case 1: change = -final_roll(10); break;
@@ -97,18 +98,10 @@ static void final_army_event(FinalArmy* army)
     case 9: change = final_roll(army->soldiers); break;
     default: change = -final_roll(army->enemy_soldiers); break;
     }
-    if (side == 1) {
-        if (change > 0) {
-            army->enemy_soldiers -= change;
-        } else {
-            army->soldiers += change;
-        }
+    if (change > 0) {
+        army->enemy_soldiers -= change;
     } else {
-        if (change > 0) {
-            army->soldiers -= change;
-        } else {
-            army->enemy_soldiers += change;
-        }
+        army->soldiers += change;
     }
     final_delay(3000);
     printf("\033[3;3H%54s\033[2;3H%54s", "", "");
