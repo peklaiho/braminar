@@ -161,11 +161,25 @@ bool visit_tavern(Player* player)
         return false;
     }
     if (choice == 'Y' && player->gold >= 5) {
-        struct timespec delay = {0, 500000000};
-        nanosleep(&delay, NULL);
-        int score = random_number(50) + 1;
-        int opponent = random_number(50) + 1;
-        printf("You shoot a %d.\nThe patron shoots a %d.\n", score, opponent);
+        struct timespec delay = {1, 0};
+        int score = 0;
+        int opponent = 0;
+        for (int dart = 0; dart < 3; ++dart) {
+            printf("You shoot... ");
+            fflush(stdout);
+            nanosleep(&delay, NULL);
+            int player_throw = random_number(60) + 1;
+            score += player_throw;
+            printf("%d!\n", player_throw);
+
+            printf("The patron shoots... ");
+            fflush(stdout);
+            nanosleep(&delay, NULL);
+            int patron_throw = random_number(60) + 1;
+            opponent += patron_throw;
+            printf("%d!\n", patron_throw);
+        }
+        printf("Your total score is %d.\nThe patron's total score is %d.\n", score, opponent);
         if (score >= opponent) {
             puts("You win!");
             player->gold += 10;

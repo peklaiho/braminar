@@ -15,6 +15,7 @@ The remake is mostly faithful to the original game but there are some changes. D
 * Dragon charm no longer has unlimited uses.
 * Nymph encounter no longer ends the game instantly.
 * Pentacle no longer raises the player directly to level 20.
+* Make the darts game more interesting (each player shoots three times).
 
 ## LICENSE
 
