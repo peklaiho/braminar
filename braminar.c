@@ -184,6 +184,15 @@ bool wait_for_key(void)
     return ch != EOF;
 }
 
+bool wait_for_fresh_key(void)
+{
+    if (tcflush(STDIN_FILENO, TCIFLUSH) == -1) {
+        perror("Cannot discard pending terminal input");
+        return false;
+    }
+    return wait_for_key();
+}
+
 static void clear_screen(void)
 {
     /* ANSI sequences clear the screen and move the cursor to the top left. */
@@ -272,9 +281,8 @@ static bool create_player(Player* player)
     return wait_for_key();
 }
 
-bool display_stats(const Player* player)
+void print_player_stats(const Player* player)
 {
-    printf("*** %s ***\n\n", player->name);
     printf("     %-27s%s\n", "Gender:", player->gender == 'M' ? "Male" : "Female");
     printf("     %-27s%d\n", "Level:", player->level);
     printf("     %-27s%.2f\n", "Hit Points:", player->hit_points);
@@ -294,6 +302,12 @@ bool display_stats(const Player* player)
     printf("     %-27s%d\n", "Daggers:", player->daggers);
     printf("     %-27s%s\n", "Horse:", player->horse ? "TRUE" : "FALSE");
     printf("     %-27s%s\n", "Cart:", player->cart ? "TRUE" : "FALSE");
+}
+
+bool display_stats(const Player* player)
+{
+    printf("*** %s ***\n\n", player->name);
+    print_player_stats(player);
     printf("\nAny key.\n");
 
     return read_key() != EOF;
@@ -362,59 +376,14 @@ static bool run_turn(Player* player)
     return true;
 }
 
-int main(int argc, char** argv)
+int main()
 {
-    /* DEBUG ONLY: remove this temporary option when final-assault reconstruction is complete. */
-    bool debug_final_assault = argc == 2 && strcmp(argv[1], "--final-assault") == 0;
-    if (argc != 1 && !debug_final_assault) {
-        fprintf(stderr, "Usage: %s [--final-assault]\n", argv[0]);
-        return EXIT_FAILURE;
-    }
-
     initialize_input();
 
     /* The entire game uses yellow text; cleanup resets the terminal color. */
     printf("\033[93m");
 
     srand((unsigned int)time(NULL));
-
-    /* BEGIN DEBUG ONLY: temporary end-game setup; remove together with --final-assault. */
-    if (debug_final_assault) {
-        Player player = {
-            .name = "Assault Debug",
-            .gender = 'M',
-            .level = 21,
-            .hit_points = 210,
-            .hair_color = "Black",
-            .staff_of_aviatar = true,
-            .good_looks = true,
-            .male_servants = 10,
-            .female_servants = 10,
-            .gold = 500,
-            .food = 500,
-            .medicine = 10,
-            .poison = 1,
-            .swords = 10,
-            .bows = 10,
-            .arrows = 50,
-            .daggers = 5,
-            .horse = true,
-            .cart = true,
-            .illness_protection = true,
-            .dragon_charm = 1,
-            .prime_command = "PRIOR",
-            .final_assault_ready = true
-        };
-        male_servant_price = 8;
-        female_servant_price = 13;
-        clear_screen();
-        puts("Debug final assault.\n");
-        if (display_stats(&player)) {
-            start_final_battle(&player);
-        }
-        return EXIT_SUCCESS;
-    }
-    /* END DEBUG ONLY. */
 
     if (!display_title()) {
         return EXIT_SUCCESS;

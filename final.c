@@ -1,13 +1,18 @@
-#define _POSIX_C_SOURCE 200809L
+#define _XOPEN_SOURCE 700
 
+#include <locale.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
+#include <wchar.h>
 
 #include "braminar.h"
 
 extern int random_number(int limit);
-extern bool display_stats(const Player* player);
+extern int read_key(void);
+extern void print_player_stats(const Player* player);
+extern bool wait_for_fresh_key(void);
 
 extern int male_servant_price;
 extern int female_servant_price;
@@ -51,11 +56,12 @@ static FinalArmy prepare_final_army(const Player* player)
     const struct timespec conversion_delay = {1, 0};
     nanosleep(&conversion_delay, NULL);
     FinalArmy army = convert_final_assets(player);
-    printf("Your net worth is %7.0f gold pieces.\n", army.net_worth);
+    printf("Your net worth is %.0f gold pieces.\n", army.net_worth);
     printf("You have %d soldiers.\n", army.soldiers);
     printf("The Overlord has %d soldiers.\n", army.enemy_soldiers);
-    const struct timespec army_delay = {2, 0};
-    nanosleep(&army_delay, NULL);
+    if (!wait_for_fresh_key()) {
+        exit(EXIT_SUCCESS);
+    }
 
     return army;
 }
@@ -65,6 +71,66 @@ static void final_delay(int milliseconds)
     struct timespec delay = {milliseconds / 1000, (milliseconds % 1000) * 1000000L};
     fflush(stdout);
     nanosleep(&delay, NULL);
+}
+
+typedef enum {
+    BATTLE_NAME_CENTER,
+    BATTLE_NAME_RIGHT
+} BattleNameAlignment;
+
+static void print_battle_name(int row, int col, const char* name, const char* suffix,
+                              BattleNameAlignment alignment)
+{
+    const int suffix_width = (int)strlen(suffix);
+    const int max_name_width = 25 - suffix_width;
+    const char* end = name + strlen(name);
+    if (alignment == BATTLE_NAME_RIGHT) {
+        while (end > name && end[-1] == ' ') {
+            --end;
+        }
+    }
+    const char* cursor = name;
+    const char* ellipsis_end = name;
+    int width = 0;
+    int ellipsis_width = 0;
+    mbstate_t state = {0};
+    locale_t locale = newlocale(LC_CTYPE_MASK, "", (locale_t)0);
+    locale_t previous_locale = locale ? uselocale(locale) : (locale_t)0;
+
+    while (cursor < end) {
+        wchar_t character;
+        size_t length = mbrtowc(&character, cursor, (size_t)(end - cursor), &state);
+        if (length == (size_t)-1 || length == (size_t)-2) {
+            break;
+        }
+        int columns = wcwidth(character);
+        if (columns < 0 || width + columns > max_name_width) {
+            break;
+        }
+        cursor += length;
+        width += columns;
+        if (width <= max_name_width - 3) {
+            ellipsis_end = cursor;
+            ellipsis_width = width;
+        }
+    }
+
+    if (previous_locale) {
+        uselocale(previous_locale);
+    }
+    if (locale) {
+        freelocale(locale);
+    }
+
+    const char* ellipsis = "";
+    if (cursor < end) {
+        cursor = ellipsis_end;
+        width = ellipsis_width + 3;
+        ellipsis = "...";
+    }
+    width += suffix_width;
+    int offset = alignment == BATTLE_NAME_RIGHT ? width - 1 : (width - 1) / 2;
+    printf("\033[%d;%dH%.*s%s%s", row, col - offset, (int)(cursor - name), name, ellipsis, suffix);
 }
 
 static void final_army_event(FinalArmy* army)
@@ -146,7 +212,7 @@ static void final_army_round(FinalArmy* army, const FinalArmy* initial)
     if (army->soldiers > 0 && army->enemy_soldiers > 0 && final_roll(100) < 5) {
         final_army_event(army);
     }
-    if (initial->soldiers < 10000) {
+    if (army->soldiers > 0 && army->enemy_soldiers > 0 && initial->soldiers < 10000) {
         final_delay(100 - initial->soldiers / 100);
     }
 }
@@ -154,8 +220,10 @@ static void final_army_round(FinalArmy* army, const FinalArmy* initial)
 static bool fight_final_armies(const Player* player, FinalArmy* army)
 {
     FinalArmy initial = *army;
-    printf("\033[2J\033[H\033[10;20H%s's Army\033[10;50HOverlord's Army"
-           "\033[19;1HPlayer's Percentage\033[22;1HOverlord's Percentage", player->name);
+    printf("\033[2J\033[H");
+    print_battle_name(10, 26, player->name, "'s Army", BATTLE_NAME_CENTER);
+    print_battle_name(10, 56, "Overlord", "'s Army", BATTLE_NAME_CENTER);
+    printf("\033[19;1HPlayer's Percentage\033[22;1HOverlord's Percentage");
     do {
         final_army_round(army, &initial);
     } while (army->soldiers > 0 && army->enemy_soldiers > 0);
@@ -167,8 +235,7 @@ static bool fight_final_armies(const Player* player, FinalArmy* army)
     }
     final_army_counts(army);
     final_army_percentages(army, &initial);
-    final_delay(3000);
-    printf("\033[2J\033[H");
+    printf("\033[23;1H");
     return army->soldiers > 0;
 }
 
@@ -176,6 +243,14 @@ typedef struct {
     double player_hp;
     double overlord_hp;
 } FinalDuel;
+
+enum {
+    DUEL_FACE_ROW = 11,
+    DUEL_PLAYER_FACE_COL = 33,
+    DUEL_OVERLORD_FACE_COL = 35,
+    DUEL_PLAYER_LABEL_COL = DUEL_PLAYER_FACE_COL - 2,
+    DUEL_OVERLORD_LABEL_COL = DUEL_OVERLORD_FACE_COL + 2
+};
 
 static FinalDuel prepare_final_duel(const Player* player)
 {
@@ -192,57 +267,57 @@ static void final_duel_figure(int row, int col, const char* text)
 
 static void final_duel_animation(bool player, int kind)
 {
-    int home = player ? 39 : 41;
+    int home = player ? 33 : 35;
     const char* figure = player ? "☺" : "☻";
     if (kind == 1) {
         for (int i = 0; i < 3; ++i) {
-            final_duel_figure(14, player ? 39 : 40, player ? " ☺" : "☻ ");
+            final_duel_figure(DUEL_FACE_ROW, player ? 33 : 34, player ? " ☺" : "☻ ");
             final_delay(100);
             final_delay(100);
-            final_duel_figure(14, player ? 39 : 40, player ? "☺ " : " ☻");
+            final_duel_figure(DUEL_FACE_ROW, player ? 33 : 34, player ? "☺ " : " ☻");
             final_delay(100);
         }
     } else if (kind == 2) {
-        final_duel_figure(14, home, " ");
+        final_duel_figure(DUEL_FACE_ROW, home, " ");
         for (int i = 0; i < 4; ++i) {
-            int target = player ? 41 : 39;
-            final_duel_figure(12, target, figure);
+            int target = player ? 35 : 33;
+            final_duel_figure(DUEL_FACE_ROW - 2, target, figure);
             final_delay(100);
-            final_duel_figure(12, target, " ");
-            final_duel_figure(13, target, figure);
+            final_duel_figure(DUEL_FACE_ROW - 2, target, " ");
+            final_duel_figure(DUEL_FACE_ROW - 1, target, figure);
             final_delay(100);
-            final_duel_figure(13, target, " ");
+            final_duel_figure(DUEL_FACE_ROW - 1, target, " ");
             final_delay(100);
         }
-        final_duel_figure(14, home, figure);
+        final_duel_figure(DUEL_FACE_ROW, home, figure);
     } else {
         for (int i = 0; i < 5; ++i) {
-            final_duel_figure(14, 40, "-");
+            final_duel_figure(DUEL_FACE_ROW, 34, "-");
             final_delay(100);
-            final_duel_figure(14, 40, player ? "/" : "\\");
+            final_duel_figure(DUEL_FACE_ROW, 34, player ? "/" : "\\");
             final_delay(100);
         }
-        final_duel_figure(14, 40, " ");
+        final_duel_figure(DUEL_FACE_ROW, 34, " ");
     }
 }
 
 static void draw_final_duel(const Player* player)
 {
-    printf("\033[2J\033[H\033[15;15H--------------------------------------------------");
-    for (int col = 15; col <= 39; ++col) {
-        final_duel_figure(14, col, "☺");
+    printf("\033[2J\033[H\033[12;9H--------------------------------------------------");
+    for (int col = 9; col <= DUEL_PLAYER_FACE_COL; ++col) {
+        final_duel_figure(DUEL_FACE_ROW, col, "☺");
         final_delay(10);
-        final_duel_figure(14, col, " ");
+        final_duel_figure(DUEL_FACE_ROW, col, " ");
     }
-    final_duel_figure(14, 39, "☺");
-    final_duel_figure(16, 30, player->name);
-    for (int col = 65; col >= 41; --col) {
-        final_duel_figure(14, col, "☻");
+    final_duel_figure(DUEL_FACE_ROW, DUEL_PLAYER_FACE_COL, "☺");
+    print_battle_name(13, DUEL_PLAYER_LABEL_COL, player->name, "", BATTLE_NAME_RIGHT);
+    for (int col = 59; col >= DUEL_OVERLORD_FACE_COL; --col) {
+        final_duel_figure(DUEL_FACE_ROW, col, "☻");
         final_delay(10);
-        final_duel_figure(14, col, " ");
+        final_duel_figure(DUEL_FACE_ROW, col, " ");
     }
-    final_duel_figure(14, 41, "☻");
-    final_duel_figure(16, 50, "Overlord");
+    final_duel_figure(DUEL_FACE_ROW, DUEL_OVERLORD_FACE_COL, "☻");
+    final_duel_figure(13, DUEL_OVERLORD_LABEL_COL, "Overlord");
     final_delay(1000);
 }
 
@@ -260,13 +335,14 @@ static void final_duel_attack(FinalDuel* duel, bool player)
     };
     static const double player_damage[] = {0, 0.3, 1.2, 2.4, 4.8, 7.5, 9.6, 12.7};
     static const double overlord_damage[] = {0, 0.3, 1.2, 2.2, 4.6, 6.8, 9.4, 11.2};
+    const double damage_multiplier = 1.5;
     int attack = final_roll(8) - 1;
-    final_duel_figure(player ? 3 : 5, 10,
+    final_duel_figure(player ? 2 : 4, 4,
                       player ? player_messages[attack] : overlord_messages[attack]);
     if (player) {
-        duel->overlord_hp -= player_damage[attack];
+        duel->overlord_hp -= player_damage[attack] * damage_multiplier;
     } else {
-        duel->player_hp -= overlord_damage[attack];
+        duel->player_hp -= overlord_damage[attack] * damage_multiplier;
     }
     if (attack >= 2) {
         final_duel_animation(player, attack / 2);
@@ -279,9 +355,14 @@ static void final_duel_round(FinalDuel* duel)
     if (duel->overlord_hp > 0) {
         final_duel_attack(duel, false);
     }
-    printf("\033[17;30H%5.2f\033[17;50H%5.2f\033[20;1H", duel->player_hp, duel->overlord_hp);
-    final_delay(2000);
-    printf("\033[3;10H%50s\033[5;10H%50s", "", "");
+    const int hp_width = 16;
+    printf("\033[14;%dH%*.2f\033[14;%dH%-*.2f\033[16;1H",
+           DUEL_PLAYER_LABEL_COL - hp_width + 1, hp_width, duel->player_hp,
+           DUEL_OVERLORD_LABEL_COL, hp_width, duel->overlord_hp);
+    if (duel->player_hp > 0 && duel->overlord_hp > 0) {
+        final_delay(1000);
+        printf("\033[2;4H%50s\033[4;4H%50s", "", "");
+    }
 }
 
 static bool fight_overlord(const Player* player)
@@ -289,9 +370,8 @@ static bool fight_overlord(const Player* player)
     FinalDuel duel = prepare_final_duel(player);
     draw_final_duel(player);
     if (player->talisman_of_braminar) {
-        final_duel_figure(13, 40, "Φ");
+        final_duel_figure(DUEL_FACE_ROW - 1, 34, "Φ");
         duel.overlord_hp = 0;
-        final_duel_figure(3, 10, "You use the Talisman to defeat the Overlord!\n");
     } else {
         do {
             final_duel_round(&duel);
@@ -299,14 +379,21 @@ static bool fight_overlord(const Player* player)
     }
     bool won = duel.player_hp > 0;
     if (won) {
-        final_duel_figure(14, 41, "⌂ r.i.p.");
+        final_duel_figure(DUEL_FACE_ROW, 35, "⌂ r.i.p.");
     } else {
-        final_duel_figure(14, 32, "r.i.p. ⌂");
+        final_duel_figure(DUEL_FACE_ROW, 26, "r.i.p. ⌂");
     }
-    printf("\033[23;1H");
-    final_delay(1000);
+    printf("\033[19;4H");
     if (!won) {
         puts("The Overlord has slain you in hand-to-hand combat.");
+    } else if (player->talisman_of_braminar) {
+        puts("You use the Talisman to defeat the Overlord!");
+    } else {
+        puts("The Overlord falls to the ground, lifeless.");
+    }
+    printf("\033[20;4H");
+    if (!wait_for_fresh_key()) {
+        exit(EXIT_SUCCESS);
     }
     return won;
 }
@@ -314,14 +401,14 @@ static bool fight_overlord(const Player* player)
 static void final_reward(const Player* player)
 {
     static const char* rewards[] = {
-        "You are given a werewolf-killing sword",
-        "You are given a shield of invincibility",
-        "You are given a talisman of charming",
-        "You are given a magic flying carpet",
-        "You are given the Ring of Power",
-        "You are given the Wand of Wonder",
-        "You are given a flying vacuum cleaner",
-        "You are given a castle and an army"
+        "\n   You are given a werewolf-killing sword!",
+        "\n   You are given a shield of invincibility!",
+        "\n   You are given a talisman of charming!",
+        "\n   You are given a magic flying carpet!",
+        "\n   You are given the Ring of Power!",
+        "\n   You are given the Wand of Wonder!",
+        "\n   You are given a flying vacuum cleaner!",
+        "\n   You are given a castle and an army!"
     };
     int reward = final_roll(10);
     if (reward <= 2) {
@@ -331,31 +418,10 @@ static void final_reward(const Player* player)
         } else {
             spouse = reward == 1 ? "valiant prince Tom Cruise" : "valiant prince Robert Redford";
         }
-        printf("You are wed to the %s\n", spouse);
+        printf("\n   You are wed to the %s!\n", spouse);
     } else {
         puts(rewards[reward - 3]);
     }
-}
-
-static void print_final_certificate(const Player* player)
-{
-    printf("\n                            %s\n\n", player->name);
-    puts("   Has defeated the Overlord's forces, and beaten the Overlord");
-    printf("   himself in combat.  %s is now the new King of\n", player->name);
-    puts("   BRAMINAR!  The King finished with the following stats.\n");
-    printf("    Level: %d          Hit Points: %18.10E\n", player->level, player->hit_points);
-    printf("    Good Looks:%s          Talisman: %s\n",
-           player->good_looks ? "TRUE" : "FALSE", player->talisman_of_braminar ? "TRUE" : "FALSE");
-    printf("    Servant Ills gone: %s\n", player->illness_protection ? "TRUE" : "FALSE");
-    printf("    Dragon Charm credits: %d\n", player->dragon_charm);
-    printf("    Male Servants: %d      Female Servants: %d\n", player->male_servants, player->female_servants);
-    printf("    Gold: %7d       Food: %7d\n", player->gold, player->food);
-    printf("    Medicine: %d     Poison: %d\n", player->medicine, player->poison);
-    printf("    Swords: %d   Daggers: %d\n", player->swords, player->daggers);
-    printf("    Bows: %d    Arrows: %d\n", player->bows, player->arrows);
-    printf("    Horse: %s     Cart: %s\n", player->horse ? "TRUE" : "FALSE", player->cart ? "TRUE" : "FALSE");
-    final_reward(player);
-    puts("                    Congratulations!\n");
 }
 
 static void finish_final_victory(const Player* player)
@@ -374,16 +440,31 @@ static void finish_final_victory(const Player* player)
         puts("you were hit by an ugly stick at one time, and since");
         puts("you are so ugly, your people tend to avoid you!");
     }
-    print_final_certificate(player);
-    display_stats(player);
+
+    printf("\n                        %s\n\n", player->name);
+    puts("   Has defeated the Overlord's forces, and beaten the Overlord");
+    printf("   himself in combat.  %s is now the new King of\n", player->name);
+    puts("   BRAMINAR!  The King finished with the following stats.\n");
+    print_player_stats(player);
+    final_reward(player);
+    puts("   Congratulations!\n");
+    puts("Any key.");
+    read_key();
 }
 
 void start_final_battle(const Player* player)
 {
     FinalArmy army = prepare_final_army(player);
-    if (army.soldiers == 0 || !fight_final_armies(player, &army)) {
+    bool army_won = army.soldiers != 0 && fight_final_armies(player, &army);
+    if (army_won) {
+        puts("Your army has successfully vanquished the Overlord's forces!");
+    } else{
         puts("Your army perished.  You are captured by the Overlord.");
-    } else if (fight_overlord(player)) {
+    }
+    if (!wait_for_fresh_key() || !army_won) {
+        exit(EXIT_SUCCESS);
+    }
+    if (fight_overlord(player)) {
         finish_final_victory(player);
     }
     exit(EXIT_SUCCESS);
