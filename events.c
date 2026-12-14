@@ -565,34 +565,43 @@ static bool event_sick_servants(Player* player)
         }
         printf("\n%d male and %d female servants have come down with %s.\n",
                sick_males, sick_females, diseases[random_number(10)]);
-        printf("How many males to cure? ");
-        int cured;
-        if (!read_integer(&cured)) {
-            return false;
+        if (player->medicine <= 0) {
+            puts("Unfortunately you do not have any medicine.");
         }
-        if (cured > player->medicine) {
-            cured = player->medicine;
+        int cured_males = 0;
+        if (sick_males > 0 && player->medicine > 0) {
+            printf("How many males to cure? ");
+            if (!read_integer(&cured_males)) {
+                return false;
+            }
+            if (cured_males > player->medicine) {
+                cured_males = player->medicine;
+            }
+            if (cured_males > sick_males) {
+                cured_males = sick_males;
+            }
+            player->medicine -= cured_males;
         }
-        if (cured > sick_males) {
-            cured = sick_males;
+        player->male_servants -= sick_males - cured_males;
+
+        int cured_females = 0;
+        if (sick_females > 0 && player->medicine > 0) {
+            printf("How many females to cure? ");
+            if (!read_integer(&cured_females)) {
+                return false;
+            }
+            if (cured_females > player->medicine) {
+                cured_females = player->medicine;
+            }
+            if (cured_females > sick_females) {
+                cured_females = sick_females;
+            }
+            player->medicine -= cured_females;
         }
-        player->medicine -= cured;
-        player->male_servants -= sick_males - cured;
-        printf("How many females to cure? ");
-        if (!read_integer(&cured)) {
-            return false;
-        }
-        if (cured > player->medicine) {
-            cured = player->medicine;
-        }
-        if (cured > sick_females) {
-            cured = sick_females;
-        }
-        player->medicine -= cured;
-        player->female_servants -= sick_females - cured;
-        puts("Any not cured pass away.");
+        player->female_servants -= sick_females - cured_females;
+        puts("Any not cured servants pass away.");
     } else {
-        puts("There seems to be a bug going around.");
+        puts("\nThere seems to be a bug going around.");
     }
     return wait_for_key();
 }
