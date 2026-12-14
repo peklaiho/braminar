@@ -321,9 +321,7 @@ static bool event_flowing_river(Player* player)
         puts("A group of Troglodytes jump out of the river "
              "& their champion attacks you!");
         Monster monster = {"Troglodyte", 11, 0};
-        if (!fight_monster(player, monster)) {
-            return false;
-        }
+        return fight_monster(player, monster);
     }
     return wait_for_key();
 }
@@ -681,7 +679,7 @@ static bool event_storm(Player* player)
         int seconds = storm * (random_number(5) + 1);
         for (int i = 0; i < seconds; ++i) {
             fflush(stdout);
-            struct timespec delay = {1, 0};
+            struct timespec delay = {0, 500000000};
             nanosleep(&delay, NULL);
             putchar('.');
         }
