@@ -76,40 +76,44 @@ bool visit_tavern(Player* player)
     if (choice != 'Y') {
         return choice != EOF;
     }
-    choice = ask_yes_no("Do you wish to buy a drink? (2gp)");
-    if (choice == EOF) {
-        return false;
-    }
-    if (choice == 'Y' && player->gold >= 2) {
-        player->gold -= 2;
-        int healing = random_number(5) + 1;
-        if (random_number(100) + 1 < 30) {
-            printf("The drink was good.  It raises your hp: %d\n", healing);
-            player->hit_points += healing;
-            if (player->hit_points > player->level * 10) {
-                player->hit_points = player->level * 10;
-            }
-        } else if (random_number(100) + 1 < 15) {
-            if (random_number(100) + 1 < player->level + 20) {
-                puts("Just before you drink, you notice that");
-                puts(" it is poisoned.  You stop and save it.");
-                ++player->poison;
-            } else {
-                puts("You discover that the drink you just");
-                puts(" chugged down was poisoned.");
-                if (player->medicine > 0) {
-                    puts("You cure yourself with medicine.");
-                    --player->medicine;
-                } else {
-                    puts("You discover you have no medicine!");
-                    player->hit_points = 0;
-                    return true;
+
+    if (player->gold >= 2) {
+        choice = ask_yes_no("Do you wish to buy a drink? (2gp)");
+        if (choice == EOF) {
+            return false;
+        }
+        if (choice == 'Y') {
+            player->gold -= 2;
+            int healing = random_number(5) + 1;
+            if (random_number(100) + 1 < 30) {
+                printf("The drink was good.  It raises your hp: %d\n", healing);
+                player->hit_points += healing;
+                if (player->hit_points > player->level * 10) {
+                    player->hit_points = player->level * 10;
                 }
+            } else if (random_number(100) + 1 < 15) {
+                if (random_number(100) + 1 < player->level + 20) {
+                    puts("Just before you drink, you notice that");
+                    puts(" it is poisoned.  You stop and save it.");
+                    ++player->poison;
+                } else {
+                    puts("You discover that the drink you just");
+                    puts(" chugged down was poisoned.");
+                    if (player->medicine > 0) {
+                        puts("You cure yourself with medicine.");
+                        --player->medicine;
+                    } else {
+                        puts("You discover you have no medicine!");
+                        player->hit_points = 0;
+                        return true;
+                    }
+                }
+            } else {
+                puts("It wasn't so hot.");
             }
-        } else {
-            puts("It wasn't so hot.");
         }
     }
+
     choice = ask_yes_no("Do you wish to socialize?");
     if (choice == EOF) {
         return false;
@@ -155,40 +159,43 @@ bool visit_tavern(Player* player)
             puts("No one to socialize with.");
         }
     }
-    puts("A patron invites you to play darts. Play?");
-    choice = ask_yes_no("Ante is 5 GP");
-    if (choice == EOF) {
-        return false;
-    }
-    if (choice == 'Y' && player->gold >= 5) {
-        struct timespec delay = {1, 0};
-        int score = 0;
-        int opponent = 0;
-        for (int dart = 0; dart < 3; ++dart) {
-            printf("You shoot... ");
-            fflush(stdout);
-            nanosleep(&delay, NULL);
-            int player_throw = random_number(60) + 1;
-            score += player_throw;
-            printf("%d!\n", player_throw);
 
-            printf("The patron shoots... ");
-            fflush(stdout);
-            nanosleep(&delay, NULL);
-            int patron_throw = random_number(60) + 1;
-            opponent += patron_throw;
-            printf("%d!\n", patron_throw);
+    if (player->gold >= 5) {
+        puts("A patron invites you to play darts. Play?");
+        choice = ask_yes_no("Ante is 5 GP");
+        if (choice == EOF) {
+            return false;
         }
-        printf("Your total score is %d.\nThe patron's total score is %d.\n", score, opponent);
-        if (score >= opponent) {
-            puts("You win!");
-            player->gold += 10;
-        } else {
-            puts("You lost.");
-            if (player->ring_power > 60) {
-                puts("You are angry & you take the money & run!");
+        if (choice == 'Y') {
+            struct timespec delay = {1, 0};
+            int score = 0;
+            int opponent = 0;
+            for (int dart = 0; dart < 3; ++dart) {
+                printf("You shoot... ");
+                fflush(stdout);
+                nanosleep(&delay, NULL);
+                int player_throw = random_number(60) + 1;
+                score += player_throw;
+                printf("%d!\n", player_throw);
+
+                printf("The patron shoots... ");
+                fflush(stdout);
+                nanosleep(&delay, NULL);
+                int patron_throw = random_number(60) + 1;
+                opponent += patron_throw;
+                printf("%d!\n", patron_throw);
+            }
+            printf("Your total score is %d.\nThe patron's total score is %d.\n", score, opponent);
+            if (score >= opponent) {
+                puts("You win!");
+                player->gold += 10;
             } else {
-                player->gold -= 5;
+                puts("You lost.");
+                if (player->ring_power > 60) {
+                    puts("You are angry & you take the money & run!");
+                } else {
+                    player->gold -= 5;
+                }
             }
         }
     }
