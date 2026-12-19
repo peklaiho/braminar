@@ -143,37 +143,32 @@ int read_choice(const char* choices)
 bool read_integer(int* value)
 {
     char line[160];
-    for (;;) {
-        if (!read_line(line, sizeof(line))) {
-            return false;
-        }
-        *value = 0;
-        const char* cursor = line;
-        while (isspace((unsigned char)*cursor)) {
-            ++cursor;
-        }
-        if (*cursor == '\0') {
-            continue;
-        }
-        if (strlen(line) == sizeof(line) - 1 || !isdigit((unsigned char)*cursor)) {
-            return true;
-        }
-        int number = 0;
-        while (isdigit((unsigned char)*cursor)) {
-            int digit = *cursor++ - '0';
-            if (number > (INT_MAX - digit) / 10) {
-                return true;
-            }
-            number = number * 10 + digit;
-        }
-        while (isspace((unsigned char)*cursor)) {
-            ++cursor;
-        }
-        if (*cursor == '\0') {
-            *value = number;
-        }
+    if (!read_line(line, sizeof(line))) {
+        return false;
+    }
+    *value = 0;
+    const char* cursor = line;
+    while (isspace((unsigned char)*cursor)) {
+        ++cursor;
+    }
+    if (strlen(line) == sizeof(line) - 1 || !isdigit((unsigned char)*cursor)) {
         return true;
     }
+    int number = 0;
+    while (isdigit((unsigned char)*cursor)) {
+        int digit = *cursor++ - '0';
+        if (number > (INT_MAX - digit) / 10) {
+            return true;
+        }
+        number = number * 10 + digit;
+    }
+    while (isspace((unsigned char)*cursor)) {
+        ++cursor;
+    }
+    if (*cursor == '\0') {
+        *value = number;
+    }
+    return true;
 }
 
 bool wait_for_key(void)
