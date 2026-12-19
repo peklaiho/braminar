@@ -10,19 +10,16 @@
 
 extern int random_number(int limit);
 extern int read_choice(const char* choices);
-extern bool wait_for_key(void);
+extern void wait_for_key(void);
 extern int ask_yes_no(const char* question);
 
-static bool offer_poison(Player* player, const char* question, int save_chance, double* hit_points)
+static void offer_poison(Player* player, const char* question, int save_chance, double* hit_points)
 {
     if (player->poison <= 0) {
-        return true;
+        return;
     }
 
     int choice = ask_yes_no(question);
-    if (choice == EOF) {
-        return false;
-    }
     if (choice == 'Y') {
         --player->poison;
         if (random_number(100) + 1 <= save_chance) {
@@ -32,7 +29,6 @@ static bool offer_poison(Player* player, const char* question, int save_chance, 
             *hit_points = 0;
         }
     }
-    return true;
 }
 
 static void combat_round(Player* player, Monster* monster)
@@ -117,7 +113,7 @@ static void combat_round(Player* player, Monster* monster)
            player->hit_points, monster->hit_points);
 }
 
-bool fight_monster(Player* player, Monster monster)
+void fight_monster(Player* player, Monster monster)
 {
     if (strcmp(monster.name, "Rust Golem") == 0) {
         puts("The rust golem causes any swords/daggers to rust.");
@@ -130,14 +126,10 @@ bool fight_monster(Player* player, Monster monster)
         player->arrows = 0;
     }
     monster.hit_points = (random_number(7) + 1) * monster.level;
-    if (!offer_poison(player, "Do you wish to use your poison?", 20, &monster.hit_points)) {
-        return false;
-    }
+    offer_poison(player, "Do you wish to use your poison?", 20, &monster.hit_points);
     while (player->hit_points > 0 && monster.hit_points > 0) {
         combat_round(player, &monster);
-        if (!wait_for_key()) {
-            return false;
-        }
+        wait_for_key();
     }
     puts(player->hit_points > 0 ? "You won the fight!" : "You did not survive the fight.");
     puts(monster.hit_points > 0 ? "The monster won the fight." : "The monster is dead.");
@@ -161,10 +153,10 @@ bool fight_monster(Player* player, Monster monster)
         player->gold += gold;
         player->food += males + females;
     }
-    return wait_for_key();
+    wait_for_key();
 }
 
-bool event_combat(Player* player)
+void event_combat(Player* player)
 {
     static const Monster monsters[] = {
         {"Goblin", 5, 0}, {"Gremlin", 6, 0}, {"Rust Golem", 6, 0},
@@ -188,11 +180,9 @@ bool event_combat(Player* player)
     } else {
         choice = read_choice("FGR");
     }
-    if (choice == EOF) {
-        return false;
-    }
     if (choice == 'F') {
-        return fight_monster(player, monster);
+        fight_monster(player, monster);
+        return;
     }
     if (choice == 'G') {
         if (player->male_servants >= males && player->female_servants >= females && player->gold >= gold) {
@@ -218,14 +208,15 @@ bool event_combat(Player* player)
         int escape_roll = random_number(100) + 1;
         if (!player->horse && monster.level > 9 && escape_roll < monster.level * 3) {
             puts("They caught you.  You must battle.");
-            return fight_monster(player, monster);
+            fight_monster(player, monster);
+            return;
         }
         puts("You got away!");
     }
-    return wait_for_key();
+    wait_for_key();
 }
 
-bool fight_mad_king(Player* player)
+void fight_mad_king(Player* player)
 {
     static const char* const attacks[] = {
         "You miss the King.",
@@ -256,9 +247,7 @@ bool fight_mad_king(Player* player)
         "\"I just want a condo with a view!\"",
     };
     double king_hp = (random_number(5) + 5) * 16;
-    if (!offer_poison(player, "Use your poison?", 30, &king_hp)) {
-        return false;
-    }
+    offer_poison(player, "Use your poison?", 30, &king_hp);
     while (king_hp > 0 && player->hit_points > 0) {
         int attack = random_number(9) + 1;
         if (player->ring_power > 0) {
@@ -283,9 +272,7 @@ bool fight_mad_king(Player* player)
             player->hit_points -= counter_damage[counter];
         }
         printf("\n---Player: %5.2f          King: %5.2f\n", player->hit_points, king_hp);
-        if (!wait_for_key()) {
-            return false;
-        }
+        wait_for_key();
     }
     puts(player->hit_points > 0 ? "You won!" : "You did not survive the battle.");
     puts(king_hp > 0 ? "The King has won." : "The King disappears.");
@@ -294,10 +281,9 @@ bool fight_mad_king(Player* player)
         puts("You flee before the King re-materializes.");
         player->gold += random_number(10) + 1;
     }
-    return true;
 }
 
-bool fight_dragon(Player* player)
+void fight_dragon(Player* player)
 {
     static const char* const attacks[] = {
         "You miss the dragon.",
@@ -323,13 +309,11 @@ bool fight_dragon(Player* player)
         --player->dragon_charm;
         puts("You charm the dragon into submission!");
         player->experience += random_number(3) + 1;
-        return true;
+        return;
     }
     int level = random_number(14) + 1;
     double hit_points = random_number(50) + 31;
-    if (!offer_poison(player, "Do you wish to use your poison?", 30, &hit_points)) {
-        return false;
-    }
+    offer_poison(player, "Do you wish to use your poison?", 30, &hit_points);
     while (player->hit_points > 0 && hit_points > 0) {
         int attack = random_number(7);
         puts(attacks[attack]);
@@ -340,19 +324,16 @@ bool fight_dragon(Player* player)
             player->hit_points -= dragon_damage[counterattack];
         }
         printf("\n---Player: %5.2f          Dragon: %5.2f\n", player->hit_points, hit_points);
-        if (!wait_for_key()) {
-            return false;
-        }
+        wait_for_key();
     }
     puts(player->hit_points > 0 ? "You win the battle!" : "You did not survive the battle.");
     puts(hit_points > 0 ? "The dragon won." : "The dragon is slain.");
     if (player->hit_points > 0) {
         player->experience += level / 2;
     }
-    return true;
 }
 
-bool fight_gate_creature(Player* player)
+void fight_gate_creature(Player* player)
 {
     static const char* const names[] = {"Cerberus", "Colossus", "Lolth", "Vaprak", "The Lich King"};
     static const int levels[] = {16, 16, 18, 20, 22};
@@ -378,9 +359,7 @@ bool fight_gate_creature(Player* player)
     const char* name = names[type];
     double hit_points = (random_number(hp_dice[type]) + 1) * hp_multipliers[type];
     printf("You are confronted by %s\n", name);
-    if (!offer_poison(player, "Do you wish to use your poison?", levels[type] * 2, &hit_points)) {
-        return false;
-    }
+    offer_poison(player, "Do you wish to use your poison?", levels[type] * 2, &hit_points);
     while (player->hit_points > 0 && hit_points > 0) {
         int attack = random_number(7);
         if (attack == 0) {
@@ -401,14 +380,12 @@ bool fight_gate_creature(Player* player)
             player->hit_points -= monster_damage[counterattack];
         }
         printf("\n---Player: %5.2f          %s: %5.2f\n", player->hit_points, name, hit_points);
-        if (!wait_for_key()) {
-            return false;
-        }
+        wait_for_key();
     }
     puts(player->hit_points > 0 ? "You win the battle!" : "You did not survive the battle.");
     printf("%s %s\n", name, hit_points > 0 ? "has destroyed you." : "is gone.");
     if (player->hit_points <= 0) {
-        return true;
+        return;
     }
     player->experience += levels[type] / 2;
     puts("\nA deity sees your great deed and rewards you:");
@@ -438,10 +415,9 @@ bool fight_gate_creature(Player* player)
         player->horse = true;
         player->cart = true;
     }
-    return true;
 }
 
-bool fight_anthrax(Player* player)
+void fight_anthrax(Player* player)
 {
     static const char* const colors[] = {"Black", "Brown", "Blonde", "Red", "Blue", "White", "Orange", "Plaid"};
     static const char* const attacks[] = {
@@ -463,11 +439,9 @@ bool fight_anthrax(Player* player)
         puts("Lightning jumps from the ring on your finger & vaporizes");
         puts("the wizard.  You have beaten the wizard!");
         player->experience += random_number(4) + 2;
-        return true;
+        return;
     }
-    if (!offer_poison(player, "Do you want to use your poison?", 30, &hit_points)) {
-        return false;
-    }
+    offer_poison(player, "Do you want to use your poison?", 30, &hit_points);
     while (player->hit_points > 0 && hit_points > 0) {
         int attack = random_number(9);
         puts(attacks[attack]);
@@ -552,12 +526,9 @@ bool fight_anthrax(Player* player)
             }
         }
         printf("\n---Player: %5.2f          Wizard: %5.2f\n", player->hit_points, hit_points);
-        if (!wait_for_key()) {
-            return false;
-        }
+        wait_for_key();
     }
     puts(player->hit_points > 0 ? "You won!" : "You did not survive the battle.");
     puts(hit_points > 0 ? "The wizard won!" : "The wizard vanishes inside his cloak.");
     player->experience += level / 2;
-    return true;
 }

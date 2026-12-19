@@ -12,7 +12,7 @@
 extern int random_number(int limit);
 extern int read_key(void);
 extern void print_player_stats(const Player* player);
-extern bool wait_for_fresh_key(void);
+extern void wait_for_fresh_key(void);
 
 extern int male_servant_price;
 extern int female_servant_price;
@@ -59,9 +59,7 @@ static FinalArmy prepare_final_army(const Player* player)
     printf("Your net worth is %.0f gold pieces.\n", army.net_worth);
     printf("You have %d soldiers.\n", army.soldiers);
     printf("The Overlord has %d soldiers.\n", army.enemy_soldiers);
-    if (!wait_for_fresh_key()) {
-        exit(EXIT_SUCCESS);
-    }
+    wait_for_fresh_key();
 
     return army;
 }
@@ -392,9 +390,7 @@ static bool fight_overlord(const Player* player)
         puts("The Overlord falls to the ground, lifeless.");
     }
     printf("\033[20;4H");
-    if (!wait_for_fresh_key()) {
-        exit(EXIT_SUCCESS);
-    }
+    wait_for_fresh_key();
     return won;
 }
 
@@ -461,7 +457,8 @@ void start_final_battle(const Player* player)
     } else{
         puts("Your army perished.  You are captured by the Overlord.");
     }
-    if (!wait_for_fresh_key() || !army_won) {
+    wait_for_fresh_key();
+    if (!army_won) {
         exit(EXIT_SUCCESS);
     }
     if (fight_overlord(player)) {

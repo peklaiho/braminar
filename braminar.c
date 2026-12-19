@@ -14,7 +14,7 @@
 
 #include "braminar.h"
 
-extern bool run_event(Player* player);
+extern void run_event(Player* player);
 extern void start_final_battle(const Player* player);
 
 int male_servant_price;
@@ -84,6 +84,15 @@ static void initialize_input(void)
     setvbuf(stdin, NULL, _IONBF, 0);
 }
 
+static void end_input(void)
+{
+    if (ferror(stdin)) {
+        perror("Cannot read input");
+        exit(EXIT_FAILURE);
+    }
+    exit(EXIT_SUCCESS);
+}
+
 int read_key(void)
 {
     struct termios terminal = original_terminal;
@@ -101,17 +110,20 @@ int read_key(void)
     /* Show the prompt before blocking for input. */
     fflush(stdout);
     int ch = getchar();
+    if (ch == EOF) {
+        end_input();
+    }
     /* Restore line editing and echo immediately after each character read. */
     restore_terminal();
     return ch;
 }
 
-bool read_line(char* buffer, size_t size)
+void read_line(char* buffer, size_t size)
 {
     /* The original terminal mode provides name editing and Enter to submit. */
     fflush(stdout);
     if (fgets(buffer, size, stdin) == NULL) {
-        return false;
+        end_input();
     }
 
     size_t length = strcspn(buffer, "\r\n");
@@ -120,19 +132,17 @@ bool read_line(char* buffer, size_t size)
         int ch;
         while ((ch = getchar()) != '\n' && ch != EOF) {
         }
+        if (ch == EOF && ferror(stdin)) {
+            end_input();
+        }
     }
     buffer[length] = '\0';
-    return true;
 }
 
 int read_choice(const char* choices)
 {
     for (;;) {
-        int ch = read_key();
-        if (ch == EOF) {
-            return EOF;
-        }
-        ch = toupper((unsigned char)ch);
+        int ch = toupper((unsigned char)read_key());
         if (ch != '\0' && strchr(choices, ch) != NULL) {
             putchar('\n');
             return ch;
@@ -140,52 +150,45 @@ int read_choice(const char* choices)
     }
 }
 
-bool read_integer(int* value)
+int read_integer(void)
 {
     char line[160];
-    if (!read_line(line, sizeof(line))) {
-        return false;
-    }
-    *value = 0;
+    read_line(line, sizeof(line));
     const char* cursor = line;
     while (isspace((unsigned char)*cursor)) {
         ++cursor;
     }
     if (strlen(line) == sizeof(line) - 1 || !isdigit((unsigned char)*cursor)) {
-        return true;
+        return 0;
     }
     int number = 0;
     while (isdigit((unsigned char)*cursor)) {
         int digit = *cursor++ - '0';
         if (number > (INT_MAX - digit) / 10) {
-            return true;
+            return 0;
         }
         number = number * 10 + digit;
     }
     while (isspace((unsigned char)*cursor)) {
         ++cursor;
     }
-    if (*cursor == '\0') {
-        *value = number;
-    }
-    return true;
+    return *cursor == '\0' ? number : 0;
 }
 
-bool wait_for_key(void)
+void wait_for_key(void)
 {
     printf("Press any key...");
-    int ch = read_key();
+    read_key();
     putchar('\n');
-    return ch != EOF;
 }
 
-bool wait_for_fresh_key(void)
+void wait_for_fresh_key(void)
 {
     if (tcflush(STDIN_FILENO, TCIFLUSH) == -1) {
         perror("Cannot discard pending terminal input");
-        return false;
+        exit(EXIT_FAILURE);
     }
-    return wait_for_key();
+    wait_for_key();
 }
 
 static void clear_screen(void)
@@ -194,7 +197,7 @@ static void clear_screen(void)
     printf("\033[2J\033[H");
 }
 
-static bool display_title(void)
+static void display_title(void)
 {
     clear_screen();
     printf("\n"
@@ -211,7 +214,7 @@ static bool display_title(void)
            "\n"
            "Press any key...");
 
-    return read_key() != EOF;
+    read_key();
 }
 
 static void generate_player_stats(Player* player)
@@ -251,29 +254,23 @@ static void generate_player_stats(Player* player)
     female_servant_price = random_number(10) + 5;
 }
 
-static bool create_player(Player* player)
+static void create_player(Player* player)
 {
     do {
         printf("Enter name: ");
-        if (!read_line(player->name, sizeof(player->name))) {
-            return false;
-        }
+        read_line(player->name, sizeof(player->name));
     } while (player->name[0] == '\0');
 
     do {
         printf("Choose gender (M/F): ");
-        int ch = read_key();
-        if (ch == EOF) {
-            return false;
-        }
-        player->gender = (char)toupper((unsigned char)ch);
+        player->gender = (char)toupper((unsigned char)read_key());
         putchar('\n');
     } while (player->gender != 'M' && player->gender != 'F');
 
     generate_player_stats(player);
     printf("\nMale servants cost %d gold pieces\n", male_servant_price);
     printf("Female servants cost %d gold pieces\n\n", female_servant_price);
-    return wait_for_key();
+    wait_for_key();
 }
 
 void print_player_stats(const Player* player)
@@ -299,13 +296,13 @@ void print_player_stats(const Player* player)
     printf("     %-27s%s\n", "Cart:", player->cart ? "TRUE" : "FALSE");
 }
 
-bool display_stats(const Player* player)
+void display_stats(const Player* player)
 {
     printf("*** %s ***\n\n", player->name);
     print_player_stats(player);
     printf("\nAny key.\n");
 
-    return read_key() != EOF;
+    read_key();
 }
 
 int ask_yes_no(const char* question)
@@ -361,17 +358,6 @@ static bool finish_turn(Player* player)
     return true;
 }
 
-static bool run_turn(Player* player)
-{
-    if (!run_event(player) || !finish_turn(player)) {
-        return false;
-    }
-    if (player->final_assault_ready) {
-        start_final_battle(player);
-    }
-    return true;
-}
-
 int main()
 {
     initialize_input();
@@ -381,24 +367,21 @@ int main()
 
     srand((unsigned int)time(NULL));
 
-    if (!display_title()) {
-        return EXIT_SUCCESS;
-    }
+    display_title();
 
     clear_screen();
     Player player = {0};
-    if (!create_player(&player)) {
-        return EXIT_SUCCESS;
-    }
+    create_player(&player);
 
     for (;;) {
         clear_screen();
-        if (!display_stats(&player)) {
+        display_stats(&player);
+        run_event(&player);
+        if (!finish_turn(&player)) {
             break;
         }
-
-        if (!run_turn(&player)) {
-            break;
+        if (player.final_assault_ready) {
+            start_final_battle(&player);
         }
     }
 

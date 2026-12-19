@@ -10,22 +10,22 @@
 
 extern int random_number(int limit);
 extern int read_key(void);
-extern bool read_line(char* buffer, size_t size);
+extern void read_line(char* buffer, size_t size);
 extern int read_choice(const char* choices);
-extern bool read_integer(int* value);
-extern bool wait_for_key(void);
+extern int read_integer(void);
+extern void wait_for_key(void);
 extern int ask_yes_no(const char* question);
 
-extern bool fight_monster(Player* player, Monster monster);
-extern bool event_combat(Player* player);
-extern bool fight_mad_king(Player* player);
-extern bool fight_dragon(Player* player);
-extern bool fight_gate_creature(Player* player);
-extern bool fight_anthrax(Player* player);
+extern void fight_monster(Player* player, Monster monster);
+extern void event_combat(Player* player);
+extern void fight_mad_king(Player* player);
+extern void fight_dragon(Player* player);
+extern void fight_gate_creature(Player* player);
+extern void fight_anthrax(Player* player);
 
-extern bool event_town(Player* player, bool city);
+extern void event_town(Player* player, bool city);
 
-static bool castle_dungeon(Player* player)
+static void castle_dungeon(Player* player)
 {
     puts("You enter the dungeon...");
     puts("It is dark and creepy down here.  There are rats & chains everywhere.");
@@ -57,10 +57,9 @@ static bool castle_dungeon(Player* player)
             player->hit_points = 0;
         }
     }
-    return true;
 }
 
-static bool castle_throne(Player* player)
+static void castle_throne(Player* player)
 {
     puts("You spot a large chest of gold at the throne. Press: 1 / = \\ H  keys in that ");
     puts("sequence to simulate grabbing gold & putting it in a bag.  A mistyped key =");
@@ -71,9 +70,6 @@ static bool castle_throne(Player* player)
     bool leave = false;
     do {
         int ch = read_key();
-        if (ch == EOF) {
-            return false;
-        }
         ch = toupper((unsigned char)ch);
         if (ch == ' ') {
             puts("You leave.");
@@ -99,12 +95,11 @@ static bool castle_throne(Player* player)
     } while (!leave && noise <= 15);
     if (noise > 15) {
         puts("The Mad King rushes at you!");
-        return fight_mad_king(player);
+        fight_mad_king(player);
     }
-    return true;
 }
 
-static bool castle_galley(Player* player)
+static void castle_galley(Player* player)
 {
     static const char* const visions[] = {
         "You see the Staff of Aviatar in the wizard's home.",
@@ -117,9 +112,6 @@ static bool castle_galley(Player* player)
     };
     puts("You enter the galley.  The kitchen is in bad shape.");
     int choice = ask_yes_no("You discover a crystal ball on the table. Gaze into it?");
-    if (choice == EOF) {
-        return false;
-    }
     if (choice == 'Y') {
         int vision = random_number(100) + 1;
         puts(vision <= 14 ? visions[(vision - 1) / 2] : "You see nothing.");
@@ -136,37 +128,36 @@ static bool castle_galley(Player* player)
         player->male_servants /= 2;
         player->female_servants /= 2;
     }
-    return true;
 }
 
-static bool event_dark_castle(Player* player)
+static void event_dark_castle(Player* player)
 {
     int choice = ask_yes_no("\nYou come upon the Dark Castle of the Mad King.  Enter?");
-    if (choice == EOF) {
-        return false;
-    }
     if (choice == 'N') {
         puts("You continue on.");
-        return true;
+        return;
     }
     if (random_number(100) + 1 < 26) {
         puts("As you enter, you see ghost minstrels playing music!");
         if (random_number(100) + 1 < player->level + 25) {
             puts("You flee in fear of your life!");
-            return wait_for_key();
+            wait_for_key();
+            return;
         }
     }
     puts("You may enter the (D)ungeon, (T)hrone room, or (G)alley.");
     choice = read_choice("DTG");
-    if (choice == EOF) {
-        return false;
+    if (choice == 'D') {
+        castle_dungeon(player);
+    } else if (choice == 'T') {
+        castle_throne(player);
+    } else {
+        castle_galley(player);
     }
-    bool result = choice == 'D' ? castle_dungeon(player)
-        : choice == 'T' ? castle_throne(player) : castle_galley(player);
-    return result && wait_for_key();
+    wait_for_key();
 }
 
-static bool event_enchanted_forest(Player* player)
+static void event_enchanted_forest(Player* player)
 {
     puts("\nYou come upon an enchanted forest.  Enter?");
 
@@ -174,15 +165,12 @@ static bool event_enchanted_forest(Player* player)
     do {
         printf("(Y/N) ");
         ch = read_key();
-        if (ch == EOF) {
-            return false;
-        }
         ch = toupper((unsigned char)ch);
         putchar('\n');
     } while (ch != 'Y' && ch != 'N');
     if (ch == 'N') {
         puts("You move on.");
-        return true;
+        return;
     }
 
     bool output = false;
@@ -205,7 +193,8 @@ static bool event_enchanted_forest(Player* player)
             if (player->level > 1) {
                 --player->level;
             }
-            return wait_for_key();
+            wait_for_key();
+            return;
         }
     }
 
@@ -236,25 +225,20 @@ static bool event_enchanted_forest(Player* player)
         puts("You encounter nothing out of the ordinary.");
     }
 
-    return wait_for_key();
+    wait_for_key();
 }
 
-static bool event_overlords_keep(Player* player)
+static void event_overlords_keep(Player* player)
 {
     puts("\nYou find the Overlord's Keep.");
     if (player->level < 20 || !player->staff_of_aviatar) {
         puts("You need the Staff of Aviatar and must be at least level 20 to attack.");
     } else {
         int choice = ask_yes_no("Use the Staff of Aviatar to attack?");
-        if (choice == EOF) {
-            return false;
-        }
         if (choice == 'Y') {
             char command[6];
             puts("Please type the Prime Command (in caps):");
-            if (!read_line(command, sizeof(command))) {
-                return false;
-            }
+            read_line(command, sizeof(command));
             if (strcmp("     ", player->prime_command) != 0 && strcmp(command, player->prime_command) == 0) {
                 puts("Suddenly, the staff glows with great power!");
                 player->final_assault_ready = true;
@@ -265,10 +249,10 @@ static bool event_overlords_keep(Player* player)
             }
         }
     }
-    return wait_for_key();
+    wait_for_key();
 }
 
-static bool event_flowing_river(Player* player)
+static void event_flowing_river(Player* player)
 {
     static const char* visions[] = {
         "An attractive tavern patron following you.",
@@ -296,13 +280,10 @@ static bool event_flowing_river(Player* player)
     puts("\nYou come upon a flowing river.  Gaze into it?");
     printf("(Y/N) ");
     int choice = read_choice("YN");
-    if (choice == EOF) {
-        return false;
-    }
     putchar('\n');
     if (choice == 'N') {
         puts("You move on.");
-        return true;
+        return;
     }
 
     puts("You see the vision of:");
@@ -321,27 +302,26 @@ static bool event_flowing_river(Player* player)
         puts("A group of Troglodytes jump out of the river "
              "& their champion attacks you!");
         Monster monster = {"Troglodyte", 11, 0};
-        return fight_monster(player, monster);
+        fight_monster(player, monster);
+        return;
     }
-    return wait_for_key();
+    wait_for_key();
 }
 
-static bool event_hollow_tree(Player* player)
+static void event_hollow_tree(Player* player)
 {
     puts("\nYou come up to a hollow tree with a door.  Enter?");
     int ch;
     do {
         printf("(Y/N) ");
         ch = read_key();
-        if (ch == EOF) {
-            return false;
-        }
         ch = toupper((unsigned char)ch);
         putchar('\n');
     } while (ch != 'Y' && ch != 'N');
     if (ch == 'N') {
         puts("You move on.");
-        return wait_for_key();
+        wait_for_key();
+        return;
     }
 
     if (random_number(100) + 1 < 56) {
@@ -362,9 +342,6 @@ static bool event_hollow_tree(Player* player)
         puts("wooden trunk next to the wall.");
         puts("\nYou may (S)teal food, (T)ake from trunk or (L)eave.");
         int choice = read_choice("STL");
-        if (choice == EOF) {
-            return false;
-        }
         if (choice == 'S') {
             int food = random_number(100) + 1;
             printf("You steal %d food.\n", food);
@@ -395,29 +372,24 @@ static bool event_hollow_tree(Player* player)
             }
         }
     }
-    return wait_for_key();
+    wait_for_key();
 }
 
-static bool event_grass_hut(Player* player)
+static void event_grass_hut(Player* player)
 {
     int occupied = random_number(100) + 1;
     printf("\nYou come upon a grass hut.  %s\n",
            occupied > 50 ? "You hear sounds from within." : "All is silent within.");
     int choice = ask_yes_no("Will you enter?");
-    if (choice == EOF) {
-        return false;
-    }
     if (choice == 'N') {
         puts("You move on.");
-        return wait_for_key();
+        wait_for_key();
+        return;
     }
     if (occupied > 50) {
         int occupant = random_number(3) + 1;
         if (occupant == 1) {
             choice = ask_yes_no("You discover an old man in the corner.  He looks ill.  Try to cure him?");
-            if (choice == EOF) {
-                return false;
-            }
             if (choice == 'Y') {
                 if (player->medicine > 0) {
                     puts("You give him some medicine.");
@@ -429,9 +401,6 @@ static bool event_grass_hut(Player* player)
             }
         } else if (occupant == 2) {
             choice = ask_yes_no("You find a hungry little puppy in the room.  Share some of your food?");
-            if (choice == EOF) {
-                return false;
-            }
             if (choice == 'Y') {
                 if (player->food > 0) {
                     --player->food;
@@ -444,13 +413,8 @@ static bool event_grass_hut(Player* player)
             puts("You run into an old hermit with a");
             puts("dragon.  He says if you can beat the dragon,");
             choice = ask_yes_no("he will double your possessions.  Do it?");
-            if (choice == EOF) {
-                return false;
-            }
             if (choice == 'Y') {
-                if (!fight_dragon(player)) {
-                    return false;
-                }
+                fight_dragon(player);
                 if (player->hit_points > 0) {
                     if (random_number(100) + 1 < 21) {
                         if (player->female_servants > 0) {
@@ -479,14 +443,9 @@ static bool event_grass_hut(Player* player)
                 }
             } else {
                 choice = ask_yes_no("Kill the hermit?");
-                if (choice == EOF) {
-                    return false;
-                }
                 if (choice == 'Y') {
                     puts("You kill the hermit & the dragon attacks!");
-                    if (!fight_dragon(player)) {
-                        return false;
-                    }
+                    fight_dragon(player);
                 }
             }
         }
@@ -533,9 +492,7 @@ static bool event_grass_hut(Player* player)
             puts("You discover an astral gate inside!");
             if (random_number(100) + 1 <= 12) {
                 puts("A creature comes through the gate.");
-                if (!fight_gate_creature(player)) {
-                    return false;
-                }
+                fight_gate_creature(player);
             } else {
                 puts("The gate closes.");
             }
@@ -545,10 +502,10 @@ static bool event_grass_hut(Player* player)
             break;
         }
     }
-    return wait_for_key();
+    wait_for_key();
 }
 
-static bool event_sick_servants(Player* player)
+static void event_sick_servants(Player* player)
 {
     if (player->male_servants + player->female_servants > 0) {
         static const char* const diseases[] = {
@@ -571,9 +528,7 @@ static bool event_sick_servants(Player* player)
         int cured_males = 0;
         if (sick_males > 0 && player->medicine > 0) {
             printf("How many males to cure? ");
-            if (!read_integer(&cured_males)) {
-                return false;
-            }
+            cured_males = read_integer();
             if (cured_males > player->medicine) {
                 cured_males = player->medicine;
             }
@@ -587,9 +542,7 @@ static bool event_sick_servants(Player* player)
         int cured_females = 0;
         if (sick_females > 0 && player->medicine > 0) {
             printf("How many females to cure? ");
-            if (!read_integer(&cured_females)) {
-                return false;
-            }
+            cured_females = read_integer();
             if (cured_females > player->medicine) {
                 cured_females = player->medicine;
             }
@@ -603,10 +556,10 @@ static bool event_sick_servants(Player* player)
     } else {
         puts("\nThere seems to be a bug going around.");
     }
-    return wait_for_key();
+    wait_for_key();
 }
 
-static bool event_statue_of_pan(Player* player)
+static void event_statue_of_pan(Player* player)
 {
     static const char* const questions[20][4] = {
         {"What does the Harkonen frog taste like?", "Spinach", "Orange sherbet", "Guacamole dip"},
@@ -633,12 +586,9 @@ static bool event_statue_of_pan(Player* player)
     puts("\nYou find a Statue of Pan.  Approach the statue?");
     printf("(Y/N) ");
     int choice = read_choice("YN");
-    if (choice == EOF) {
-        return false;
-    }
     if (choice == 'N') {
         puts("You move on.");
-        return true;
+        return;
     }
     const char* const* question = questions[random_number(20)];
     puts("The statue suddenly animates & asks you the following riddle.");
@@ -648,9 +598,6 @@ static bool event_statue_of_pan(Player* player)
     }
     puts("Choose (1,2,3): ");
     choice = read_choice("123");
-    if (choice == EOF) {
-        return false;
-    }
     int answer = random_number(3) + 1;
     if (choice - '0' == answer) {
         puts("You guessed right!");
@@ -663,10 +610,10 @@ static bool event_statue_of_pan(Player* player)
     } else {
         printf("Nope.  The answer is #%d.  The statue disappears.\n", answer);
     }
-    return wait_for_key();
+    wait_for_key();
 }
 
-static bool event_storm(Player* player)
+static void event_storm(Player* player)
 {
     static const char* const storms[] = {
         "A rainstorm comes.", "A hailstorm comes.", "A snowstorm comes.",
@@ -679,9 +626,6 @@ static bool event_storm(Player* player)
     puts("Will you take shelter?  (Choose no to move on.)");
     printf("(Y/N) ");
     int choice = read_choice("YN");
-    if (choice == EOF) {
-        return false;
-    }
     if (choice == 'Y') {
         puts("You and your servants take shelter.");
         printf("Waiting for storm to pass.");
@@ -709,7 +653,7 @@ static bool event_storm(Player* player)
         player->female_servants = 0;
         player->food = 0;
     }
-    return wait_for_key();
+    wait_for_key();
 }
 
 static void drink_laboratory_potion(Player* player)
@@ -765,15 +709,12 @@ static void drink_laboratory_potion(Player* player)
     }
 }
 
-static bool event_thicket(Player* player)
+static void event_thicket(Player* player)
 {
     int choice = ask_yes_no("\nYou come up to a thicket in the woods.  Enter?");
-    if (choice == EOF) {
-        return false;
-    }
     if (choice == 'N') {
         puts("You proceed on.");
-        return true;
+        return;
     }
     puts("You enter, and find that it is a musky, dark home for ");
     puts("someone.  It seems to be a laboratory.");
@@ -783,12 +724,11 @@ static bool event_thicket(Player* player)
         puts("Suddenly, a wizard appears in the room!");
         puts("It is Anthrax, the evil wizard!  He doesn't like");
         puts("visitors!");
-        if (!fight_anthrax(player)) {
-            return false;
-        }
+        fight_anthrax(player);
     }
     if (player->hit_points <= 0) {
-        return wait_for_key();
+        wait_for_key();
+        return;
     }
     player->food += roast * 10;
     puts("You snag up on the roast & some wine.");
@@ -810,9 +750,6 @@ static bool event_thicket(Player* player)
         char question[80];
         snprintf(question, sizeof(question), "You find %d potions.  Try them?", potions);
         choice = ask_yes_no(question);
-        if (choice == EOF) {
-            return false;
-        }
         if (choice == 'Y') {
             struct timespec quarter_second = {0, 250000000};
             for (int i = 1; i <= potions; ++i) {
@@ -828,9 +765,6 @@ static bool event_thicket(Player* player)
     }
     if (random_number(100) + 1 < 11) {
         choice = ask_yes_no("As you leave, you discover a pentacle on the floor.  Step in it?");
-        if (choice == EOF) {
-            return false;
-        }
         if (choice == 'Y') {
             switch (random_number(5) + 1) {
             case 1:
@@ -846,9 +780,7 @@ static bool event_thicket(Player* player)
                 break;
             case 4:
                 puts("Suddenly, a figure forms in the pentacle.");
-                if (!fight_gate_creature(player)) {
-                    return false;
-                }
+                fight_gate_creature(player);
                 break;
             case 5:
                 puts("A bright light forms in the pentacle. It raises you two levels and gives");
@@ -859,10 +791,10 @@ static bool event_thicket(Player* player)
             }
         }
     }
-    return wait_for_key();
+    wait_for_key();
 }
 
-static bool event_gypsy_camp(Player* player)
+static void event_gypsy_camp(Player* player)
 {
     static const char* advice[] = {
         "Beasts from pentacles guard their pendants!",
@@ -902,21 +834,15 @@ static bool event_gypsy_camp(Player* player)
         "You may find poison in the Mad King's dungeon.",
     };
     int choice = ask_yes_no("\nYou come upon a wandering gypsy camp.  Enter?");
-    if (choice == EOF) {
-        return false;
-    }
     if (choice == 'N') {
         puts("You move on.");
-        return true;
+        return;
     }
     puts("One thin-looking man offers you a game of Dagger's Hand.");
     puts("(This is where you put your hand down on a board, and you");
     puts("stab a dagger between each finger.  If it hits your hand,");
     puts("you lose.  Each round, you put in a gold piece.)");
     choice = ask_yes_no("Play the game?");
-    if (choice == EOF) {
-        return false;
-    }
     if (choice == 'Y' && player->gold > 0) {
         int pot = 0;
         struct timespec delay = {0, 500000000};
@@ -947,18 +873,13 @@ static bool event_gypsy_camp(Player* player)
                 puts("You ran out of money.");
             }
         }
-        if (!wait_for_key()) {
-            return false;
-        }
+        wait_for_key();
     } else if (player->gold <= 0) {
         puts("You have insufficient funds.");
     }
     puts("\nOn your way out, you discover a fortune teller.");
     puts("The old lady says, \"10 gold buys good advice.\"");
     choice = ask_yes_no("Will you buy some advice?");
-    if (choice == EOF) {
-        return false;
-    }
     if (choice == 'Y') {
         if (player->gold >= 10) {
             puts(advice[random_number(35)]);
@@ -967,23 +888,17 @@ static bool event_gypsy_camp(Player* player)
             puts("You do not have enough gold. The old lady bops you on the nose!");
         }
     }
-    return wait_for_key();
+    wait_for_key();
 }
 
-static bool event_mountain_trail(Player* player)
+static void event_mountain_trail(Player* player)
 {
     int choice = ask_yes_no("\nYou come upon a mountain trail.  Climb it?");
-    if (choice == EOF) {
-        return false;
-    }
     if (choice == 'N') {
         puts("You move on.");
     } else {
         puts("At the top, there is an old guru.  He looks up from his");
         choice = ask_yes_no("meditation and says, \"Do you seek the powers of good?\"");
-        if (choice == EOF) {
-            return false;
-        }
         if (choice == 'Y') {
             if (player->staff_of_aviatar) {
                 puts("Your staff disappears.");
@@ -993,41 +908,29 @@ static bool event_mountain_trail(Player* player)
             player->ring_power = 0;
         }
     }
-    return wait_for_key();
+    wait_for_key();
 }
 
-static bool event_empty_tree(Player* player)
+static void event_empty_tree(Player* player)
 {
     int deed = ' ';
     if (random_number(100) + 1 < 51) {
         int choice = ask_yes_no("\nYou come up to a hollow tree with a door.  Enter?");
-        if (choice == EOF) {
-            return false;
-        }
         if (choice == 'Y') {
             puts("No one seems to be home.");
             puts("There is a kettle of stew over a fire, and a large");
             puts("wooden trunk next to the wall.");
             puts("\nYou may (S)teal food, (T)ake from trunk or (L)eave.");
             deed = read_choice("STL");
-            if (deed == EOF) {
-                return false;
-            }
         }
     } else {
         puts("\nYou come upon a grass hut.  You hear sounds from within.");
         int choice = ask_yes_no("Will you enter?");
-        if (choice == EOF) {
-            return false;
-        }
         if (choice == 'Y') {
             bool old_man = random_number(2) == 0;
             choice = ask_yes_no(old_man
                 ? "You discover an old man in the corner.  He looks ill.  Try to cure him?"
                 : "You find a hungry little puppy in the room.  Share some of your food?");
-            if (choice == EOF) {
-                return false;
-            }
             deed = choice == 'Y' ? 'L' : 'S';
             if (choice == 'Y') {
                 if (old_man) {
@@ -1086,39 +989,43 @@ static bool event_empty_tree(Player* player)
             break;
         }
     }
-    return wait_for_key();
+    wait_for_key();
 }
 
-bool run_event(Player* player)
+void run_event(Player* player)
 {
     switch (random_number(16) + 1) {
-    case 1: return event_town(player, false);
-    case 2: return event_town(player, true);
-    case 3: return event_gypsy_camp(player);
-    case 4: return event_combat(player);
-    case 5: return event_thicket(player);
-    case 6: return event_hollow_tree(player);
-    case 7: return event_grass_hut(player);
+    case 1: event_town(player, false); break;
+    case 2: event_town(player, true); break;
+    case 3: event_gypsy_camp(player); break;
+    case 4: event_combat(player); break;
+    case 5: event_thicket(player); break;
+    case 6: event_hollow_tree(player); break;
+    case 7: event_grass_hut(player); break;
     case 8:
         if (player->ring_power > 0) {
-            return event_mountain_trail(player);
+            event_mountain_trail(player);
         } else {
-            return event_combat(player);
+            event_combat(player);
         }
         break;
     case 9:
         if (player->illness_protection) {
-            return event_combat(player);
+            event_combat(player);
+        } else {
+            event_sick_servants(player);
         }
-        return event_sick_servants(player);
-    case 10: return event_storm(player);
-    case 11: return event_dark_castle(player);
-    case 12: return event_enchanted_forest(player);
-    case 13: return event_empty_tree(player);
-    case 14: return event_flowing_river(player);
-    case 15: return event_statue_of_pan(player);
-    case 16: return event_overlords_keep(player);
+        break;
+    case 10: event_storm(player); break;
+    case 11: event_dark_castle(player); break;
+    case 12: event_enchanted_forest(player); break;
+    case 13: event_empty_tree(player); break;
+    case 14: event_flowing_river(player); break;
+    case 15: event_statue_of_pan(player); break;
+    case 16: event_overlords_keep(player); break;
+    default:
+        puts("This encounter is not implemented yet.");
+        wait_for_key();
+        break;
     }
-    puts("This encounter is not implemented yet.");
-    return wait_for_key();
 }

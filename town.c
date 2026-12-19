@@ -11,30 +11,23 @@ extern int female_servant_price;
 
 extern int random_number(int limit);
 extern int read_choice(const char* choices);
-extern bool read_integer(int* value);
-extern bool wait_for_key(void);
+extern int read_integer(void);
+extern void wait_for_key(void);
 extern int ask_yes_no(const char* question);
 
-bool visit_servant_market(Player* player)
+void visit_servant_market(Player* player)
 {
     int choice = ask_yes_no("Do you want to go to the servant market?");
     if (choice != 'Y') {
-        return choice != EOF;
+        return;
     }
     choice = ask_yes_no("Sell servants?");
-    if (choice == EOF) {
-        return false;
-    }
     int males, females;
     if (choice == 'Y') {
         printf("Males: ");
-        if (!read_integer(&males)) {
-            return false;
-        }
+        males = read_integer();
         printf("Females: ");
-        if (!read_integer(&females)) {
-            return false;
-        }
+        females = read_integer();
         if (males > player->male_servants) {
             males = player->male_servants;
         }
@@ -48,16 +41,12 @@ bool visit_servant_market(Player* player)
     }
     choice = ask_yes_no("Buy servants?");
     if (choice != 'Y') {
-        return choice != EOF;
+        return;
     }
     printf("Males: ");
-    if (!read_integer(&males)) {
-        return false;
-    }
+    males = read_integer();
     printf("Females: ");
-    if (!read_integer(&females)) {
-        return false;
-    }
+    females = read_integer();
     if (males <= player->gold / male_servant_price) {
         player->gold -= males * male_servant_price;
         player->male_servants += males;
@@ -67,21 +56,17 @@ bool visit_servant_market(Player* player)
         player->female_servants += females;
     }
     puts("Done");
-    return true;
 }
 
-bool visit_tavern(Player* player)
+void visit_tavern(Player* player)
 {
     int choice = ask_yes_no("Do you wish to enter the Tavern?");
     if (choice != 'Y') {
-        return choice != EOF;
+        return;
     }
 
     if (player->gold >= 2) {
         choice = ask_yes_no("Do you wish to buy a drink? (2gp)");
-        if (choice == EOF) {
-            return false;
-        }
         if (choice == 'Y') {
             player->gold -= 2;
             int healing = random_number(5) + 1;
@@ -105,7 +90,7 @@ bool visit_tavern(Player* player)
                     } else {
                         puts("You discover you have no medicine!");
                         player->hit_points = 0;
-                        return true;
+                        return;
                     }
                 }
             } else {
@@ -115,9 +100,6 @@ bool visit_tavern(Player* player)
     }
 
     choice = ask_yes_no("Do you wish to socialize?");
-    if (choice == EOF) {
-        return false;
-    }
     if (choice == 'Y') {
         int patron = random_number(100) + 1;
         if (patron <= 20) {
@@ -138,9 +120,6 @@ bool visit_tavern(Player* player)
                 puts(girl ? "She's beautiful!" : "He's gorgeous!");
             }
             choice = ask_yes_no("Will you move in?");
-            if (choice == EOF) {
-                return false;
-            }
             if (choice == 'Y') {
                 int charm = random_number(100) + 1;
                 if (charm < 20 && player->good_looks) {
@@ -163,9 +142,6 @@ bool visit_tavern(Player* player)
     if (player->gold >= 5) {
         puts("A patron invites you to play darts. Play?");
         choice = ask_yes_no("Ante is 5 GP");
-        if (choice == EOF) {
-            return false;
-        }
         if (choice == 'Y') {
             struct timespec delay = {1, 0};
             int score = 0;
@@ -200,7 +176,6 @@ bool visit_tavern(Player* player)
         }
     }
     puts("You leave the tavern.");
-    return true;
 }
 
 void show_gold(const Player* player)
@@ -208,7 +183,7 @@ void show_gold(const Player* player)
     printf("You have: %7d\n", player->gold);
 }
 
-bool buy_store_item(Player* player, const char* name, int price, bool first, bool arrows, bool* bought)
+bool buy_store_item(Player* player, const char* name, int price, bool first, bool arrows)
 {
     if (!first) {
         show_gold(player);
@@ -218,36 +193,35 @@ bool buy_store_item(Player* player, const char* name, int price, bool first, boo
         show_gold(player);
     }
     int choice = ask_yes_no(arrows ? "Buy 12?" : "Buy one?");
-    *bought = choice == 'Y' && player->gold >= price;
-    if (*bought) {
+    bool bought = choice == 'Y' && player->gold >= price;
+    if (bought) {
         player->gold -= price;
     }
     putchar('\n');
-    return choice != EOF;
+    return bought;
 }
 
-bool buy_supplies(Player* player, const char* description, int price, int* quantity, bool marketplace)
+int buy_supplies(Player* player, const char* description, int price, bool marketplace)
 {
     show_gold(player);
     puts(description);
     puts(marketplace ? "How many to buy? (0 for none)" : "How much to buy? (0 for none)");
+    int quantity;
     do {
         if (marketplace) {
             printf("? ");
         }
-        if (!read_integer(quantity)) {
-            return false;
-        }
-    } while (*quantity > player->gold / price);
-    player->gold -= *quantity * price;
-    return true;
+        quantity = read_integer();
+    } while (quantity > player->gold / price);
+    player->gold -= quantity * price;
+    return quantity;
 }
 
-bool visit_store(Player* player)
+void visit_store(Player* player)
 {
     int choice = ask_yes_no("Do you wish to go to the store?");
     if (choice != 'Y') {
-        return choice != EOF;
+        return;
     }
     puts("    The General Store");
     puts("------------------------------");
@@ -255,48 +229,30 @@ bool visit_store(Player* player)
     int* stocks[] = {&player->swords, &player->bows, &player->daggers, &player->arrows};
     for (int i = 0; i < 4; ++i) {
         int price = random_number(i == 3 ? 20 : 100) + 1;
-        bool bought;
-        if (!buy_store_item(player, names[i], price, i == 0, i == 3, &bought)) {
-            return false;
-        }
-        if (bought) {
+        if (buy_store_item(player, names[i], price, i == 0, i == 3)) {
             *stocks[i] += i == 3 ? 12 : 1;
         }
     }
-    int quantity;
-    if (!buy_supplies(player, "Food is one unit/gp", 1, &quantity, false)) {
-        return false;
-    }
+    int quantity = buy_supplies(player, "Food is one unit/gp", 1, false);
     player->food += quantity;
     putchar('\n');
-    if (!buy_supplies(player, "Medicine is 1 unit / 3gps", 3, &quantity, false)) {
-        return false;
-    }
+    quantity = buy_supplies(player, "Medicine is 1 unit / 3gps", 3, false);
     player->medicine += quantity;
     if (!player->horse) {
-        bool bought;
         int price = random_number(150) + 1;
-        if (!buy_store_item(player, "Horses", price, false, false, &bought)) {
-            return false;
-        }
-        player->horse = bought;
+        player->horse = buy_store_item(player, "Horses", price, false, false);
     }
     if (!player->cart) {
-        bool bought;
         int price = random_number(250) + 1;
-        if (!buy_store_item(player, "Carts", price, false, false, &bought)) {
-            return false;
-        }
-        player->cart = bought;
+        player->cart = buy_store_item(player, "Carts", price, false, false);
     }
-    return true;
 }
 
-bool visit_inn(Player* player)
+void visit_inn(Player* player)
 {
     int choice = ask_yes_no("Do you want to recuperate at the inn?");
     if (choice != 'Y') {
-        return choice != EOF;
+        return;
     }
     puts("Rooms are as follows:");
     puts(" 1   Po-Dunkville   5 gold      Low/No class rooms");
@@ -305,15 +261,12 @@ bool visit_inn(Player* player)
     show_gold(player);
     puts("Choose bedding: ");
     choice = read_choice("123");
-    if (choice == EOF) {
-        return false;
-    }
     int cost = choice == '1' ? 5 : (choice == '2' ? 10 : 20);
     player->gold -= cost;
     if (player->gold < 0) {
         puts("You can't afford the room. The innkeeper takes whatever gold you have and kicks you out.");
         player->gold = 0;
-        return true;
+        return;
     }
     puts("You lie back and relax for a while.");
     player->hit_points += random_number(cost) + 1;
@@ -325,40 +278,27 @@ bool visit_inn(Player* player)
         puts("Your female servants bandage your wounds.");
         player->hit_points += player->female_servants / 2;
     }
-    return true;
 }
 
-bool visit_marketplace(Player* player)
+void visit_marketplace(Player* player)
 {
     int choice = ask_yes_no("It seems that the marketplace is open.  Enter?");
-    if (choice == EOF) {
-        return false;
-    }
     if (choice == 'N') {
         puts("You proceed on.");
-        return true;
+        return;
     }
-    int quantity;
-    if (!buy_supplies(player, "Food here is 5 units per gold piece.", 1, &quantity, true)) {
-        return false;
-    }
+    int quantity = buy_supplies(player, "Food here is 5 units per gold piece.", 1, true);
     player->food += quantity * 5;
     putchar('\n');
-    if (!buy_supplies(player, "Poison costs 100 gold for a dose.", 100, &quantity, true)) {
-        return false;
-    }
+    quantity = buy_supplies(player, "Poison costs 100 gold for a dose.", 100, true);
     player->poison += quantity;
-    return true;
 }
 
-bool meet_cleric(Player* player)
+void meet_cleric(Player* player)
 {
     puts("A cleric comes up to you and says, \"I will cure you of all ailments if you");
     puts("donate all your gold to my church.\"");
     int choice = ask_yes_no("Donate?");
-    if (choice == EOF) {
-        return false;
-    }
     if (choice == 'Y') {
         player->gold = 0;
         player->good_looks = true;
@@ -372,19 +312,16 @@ bool meet_cleric(Player* player)
     } else {
         puts("He leaves.");
     }
-    return wait_for_key();
+    wait_for_key();
 }
 
-bool event_town(Player* player, bool city)
+void event_town(Player* player, bool city)
 {
     int choice = ask_yes_no(city ? "\nYou come upon a city.  Do you want to enter?"
                                  : "\nYou come upon a village.  Do you want to enter?");
-    if (choice == EOF) {
-        return false;
-    }
     if (choice == 'N') {
         puts("You go on.");
-        return true;
+        return;
     }
     if (player->ring_power > 10) {
         if (city) {
@@ -404,28 +341,20 @@ bool event_town(Player* player, bool city)
             player->gold -= random_number(player->gold) + 1;
         }
     }
-    if (!visit_servant_market(player)) {
-        return false;
-    }
-    if (!visit_tavern(player)) {
-        return false;
-    }
+    visit_servant_market(player);
+    visit_tavern(player);
     // Poison in tavern can kill the player
     if (player->hit_points <= 0) {
-        return true;
+        return;
     }
-    if (!visit_store(player)) {
-        return false;
+    visit_store(player);
+    if (city && random_number(100) + 1 < 18) {
+        visit_marketplace(player);
     }
-    if (city && random_number(100) + 1 < 18 && !visit_marketplace(player)) {
-        return false;
-    }
-    if (!visit_inn(player)) {
-        return false;
-    }
+    visit_inn(player);
     if (city) {
-        if (random_number(100) + 1 > 88 && !meet_cleric(player)) {
-            return false;
+        if (random_number(100) + 1 > 88) {
+            meet_cleric(player);
         }
         int mugger = random_number(100) + 1;
         if (player->male_servants + player->female_servants == 0 && mugger < 11) {
@@ -445,8 +374,7 @@ bool event_town(Player* player, bool city)
                 player->gold -= gold;
                 player->food -= food;
             }
-            return wait_for_key();
+            wait_for_key();
         }
     }
-    return true;
 }
