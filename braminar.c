@@ -317,12 +317,22 @@ int ask_yes_no(const char* question)
 
 static bool finish_turn(Player* player)
 {
-    /* Preserve this order: 0xF112-0xF36D; see doc/mechanics.md#main-turn-loop. */
-    if (player->hit_points > 0 && player->hit_points < player->level * 10) {
-        player->hit_points += 0.10;
-    }
     if (player->hit_points <= 0) {
-        player->experience = 0;
+        puts("Game Over.");
+        return false;
+    }
+
+    if (player->plague > 0) {
+        player->plague += 5;
+    }
+    if (player->plague >= 100) {
+        puts("You have died from the plague.");
+        player->hit_points = 0;
+        return false;
+    }
+
+    if (player->hit_points < player->level * 10) {
+        player->hit_points += 0.10;
     }
     if (player->experience > 5) {
         puts("You have raised a level.");
@@ -333,13 +343,7 @@ static bool finish_turn(Player* player)
     if (player->ring_power > 0 && player->ring_power < 100) {
         player->ring_power += 5;
     }
-    if (player->plague > 0) {
-        player->plague += 5;
-    }
-    if (player->plague >= 100) {
-        puts("You have died from the plague.");
-        player->hit_points = 0;
-    }
+
     player->food -= (player->male_servants + player->female_servants + 1) / 2;
     if (player->food < 0) {
         player->food = 0;
@@ -353,10 +357,7 @@ static bool finish_turn(Player* player)
             }
         }
     }
-    if (player->hit_points <= 0) {
-        puts("Game Over.");
-        return false;
-    }
+
     return true;
 }
 
